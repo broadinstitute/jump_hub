@@ -8,6 +8,7 @@ You can use the sidebar on the left to find tutorials demoing the most common an
 - [Display perturbation images](https://colab.research.google.com/github/broadinstitute/jump_hub/blob/colab/colab/14_display_perturbation_images.ipynb)
 - [Explore perturbation clusters](https://colab.research.google.com/github/broadinstitute/jump_hub/blob/colab/colab/15_explore_distance_clusters.ipynb)
 - [Query genes for more info](https://colab.research.google.com/github/broadinstitute/jump_hub/blob/colab/colab/16_query_genes_externally.ipynb)
+- [Process new data with the JUMP pipeline](https://colab.research.google.com/github/broadinstitute/jump_hub/blob/colab/colab/18_process_new_data.ipynb)
 
 You can also run these tutorials on [Terra](../../misc/terra_workspace.md), a cloud platform for biomedical research.
 
