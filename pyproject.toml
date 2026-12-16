@@ -14,10 +14,12 @@ dependencies = [
     "broad-babel>=0.1.31",
     "copairs>=0.5.4,<1.0.0; python_version < '3.13'",
     "jump-portrait>=0.1.1",
+    "kotva>=0.1.0",
+    "trommel>=0.2.0",
     "itables>=2.2.5",
 ]
 name = "jump_deps"
-version = "0.0.9"
+version = "0.0.10"
 description = "Convenience package to add dependencies for JUMP exploratory analysis"
 readme = "readme.md"
 
@@ -47,6 +49,9 @@ dev = [
 
 [tool.uv.workspace]
 members = []
+
+[tool.uv.sources]
+trommel = { git = "https://github.com/afermg/trommel.git", rev = "0ec32b2be0cdd65a60db7c71ad7fbb2ddb2a2033" }
 
 [tool.pytest.ini_options]
 markers = [
