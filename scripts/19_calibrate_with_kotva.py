@@ -63,7 +63,6 @@ meta["is_calibration"] = meta["compound"].isin(calibration_compounds)
 features = reference.columns.drop("compound").tolist()
 calibrated = calibrate(meta, profiles[features], sameby=["compound"])
 query[features] = calibrated[~meta["is_reference"]]
-query.head()
 
 # %% [markdown]
 # ## 3. Export the calibrated profiles

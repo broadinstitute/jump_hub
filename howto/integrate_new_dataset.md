@@ -142,10 +142,12 @@ unchanged. The command saves four artifacts:
   package versions, parameters, checksums, and reference checkpoint digest.
 
 The context and processing stage labels prevent accidental reuse with a different
-input. They do not prove that two experiments are biologically compatible. Test
-held out perturbations, replicate retrieval, batch mixing, and biological signal
-before accepting a calibration. Do not tune the model with evaluation compounds
-and later report the same compounds as held out results.
+input. They do not prove that two experiments are biologically compatible.
+Before accepting a calibration, check measurements that did not train the model.
+Repeat measurements of the same perturbation should remain similar. Profiles
+should not separate mainly by batch, and expected biological differences should
+remain. Do not tune the model with evaluation compounds and later report the
+same compounds as held out results.
 
 ## 4. Apply the calibration to later plates
 
@@ -167,13 +169,14 @@ unique across sources and batches. Splitting a plate into arbitrary row groups
 changes its local estimates. Check new plates for drift instead of treating the
 context label as proof that they match the fitted assay.
 
-Every output path must be new. The command stops when features are missing,
-controls are invalid, the stage or context is wrong, checkpoint files changed,
-or the saved model does not match the transform. It does not silently remove
-features or fit a replacement. The command selects input features by name, so
-the input columns can appear in a different order. It writes features in the
-order stored in `Reference.output_features`, including principal component
-coordinates. Do not infer features from prefixes such as `Cells_` or `Nuclei_`.
+Every output path must be new. The command stops if features are missing or
+controls are invalid. It also stops if the stage or context is wrong, checkpoint
+files changed, or the saved model does not match the transform. It does not
+silently remove features or fit a replacement. The command selects input
+features by name, so the input columns can appear in a different order. It writes
+features in the order stored in `Reference.output_features`, including principal
+component coordinates. Do not infer features from prefixes such as `Cells_` or
+`Nuclei_`.
 
 Trommel and Kotva hold their working data in memory. Processing complete plates
 can limit memory use for the query data, but a full empirical inverse normal
