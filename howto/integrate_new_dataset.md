@@ -11,10 +11,14 @@ two datasets must use compatible preprocessing, and they must contain the same
 calibration controls. The controls can be negative controls, positive controls,
 or shared perturbations. The example uses shared compounds.
 
+Matching feature names are not enough. The reference and query tables must come
+from the same saved reference transform. For example, two principal component
+analyses can use the same column names but represent different measurements if
+they were fitted separately.
+
 The calibration is experimental. It does not extend the published JUMP Harmony
 fit exactly, and this repository does not provide a fitted reference for all
-JUMP data. Section 5 describes a separate retrieval test against the larger JUMP
-compound catalog.
+JUMP data. Section 5 explains how to validate a calibration before use.
 
 The example uses a small set of JUMP compound profiles. One part provides the
 reference, and another part provides the query data. The preparation step
@@ -78,44 +82,6 @@ result the published JUMP profile space, and do not combine it with profiles fro
 after Harmony. You can instead run Harmony again on the combined reference and
 query data. A GPU can make that joint fit faster, but it does not turn Harmony
 into a saved transform.
-
-### Rebuild published reference stages
-
-`tools/rebuild_jump_reference.py` starts from the published selected feature
-checkpoints for ORF, CRISPR, compounds, or ALL. The script does not repeat the
-earlier raw well pipeline or the separate TVN EFAAR recipe used by JUMP lite.
-Use a Trommel checkout that contains `LegacySpherize`. The replacement uses
-NumPy and SciPy, and it does not import Pycytominer.
-
-```bash
-export PYTHONPATH=/path/to/trommel/src
-export OPENBLAS_NUM_THREADS=8 OMP_NUM_THREADS=8 POLARS_MAX_THREADS=8
-ROOT=workspace/analysis/my_jump_reference
-uv run --locked python tools/rebuild_jump_reference.py download --dataset orf --output "$ROOT"
-uv run --locked python tools/rebuild_jump_reference.py sphering --dataset orf --output "$ROOT"
-uv run --locked --with scikit-learn==1.5.2 --with cupy-cuda12x==13.6.0 \
-  --with 'harmonypy @ git+https://github.com/shntnu/harmonypy.git@476ceb5baeacb11e256c74354758af3f99f1348a' \
-  python tools/rebuild_jump_reference.py harmony --dataset orf --output "$ROOT" --backend gpu
-```
-
-GPU Harmony needs a working CUDA toolkit and driver. You can replace `orf` with
-`crispr`, `all`, or `compound`. Compound data skip sphering. The download step
-records S3 receipts and checksums. The sphering step saves its centering and
-whitening values, and it compares the full result with the published checkpoint.
-The script recovers the regularization value from the original candidate grid.
-It does not choose the value from a new biological test.
-
-ORF and CRISPR use the historical covariance formula. ALL uses a later formula
-based on singular value decomposition, fitted with 64 bit floating point values.
-The manifest records the formula used for each fit.
-
-The Harmony step saves corrected reference profiles, cluster assignments,
-cluster centers, batch encoding, and regression values for every cluster. The
-saved values reproduce the new training fit. They may not reproduce the original
-published Harmony coordinates. The saved values also do not provide a Harmony
-mapping for new queries, and they are not an `integrate_dataset.py` reference
-bundle. The rerun does not include the later principal component analysis and
-chromosome arm correction used for CRISPR.
 
 ## 2. Prepare a reference checkpoint
 
@@ -203,53 +169,27 @@ context label as proof that they match the fitted assay.
 
 Every output path must be new. The command stops when features are missing,
 controls are invalid, the stage or context is wrong, checkpoint files changed,
-or feature order does not match. It does not silently remove features or fit a
-replacement. Read the feature order from `Reference.output_features`, including
-principal component coordinates. Do not infer features from prefixes such as
-`Cells_` or `Nuclei_`.
+or the saved model does not match the transform. It does not silently remove
+features or fit a replacement. The command selects input features by name, so
+the input columns can appear in a different order. It writes features in the
+order stored in `Reference.output_features`, including principal component
+coordinates. Do not infer features from prefixes such as `Cells_` or `Nuclei_`.
 
 Trommel and Kotva hold their working data in memory. Processing complete plates
 can limit memory use for the query data, but a full empirical inverse normal
 transform still needs the full reference distribution. Saved reference files may
 contain values from individual reference wells, and the files are not anonymous.
 
-## 5. Test matching against the larger catalog
+## 5. Validate before use
 
 The small notebook shows the workflow, but it does not show that calibration
-works for new experiments. A separate test uses a larger part of the JUMP
-compound catalog. The test keeps the calibration compounds separate from the
-compounds used for evaluation. Kotva improves matching over the uncalibrated
-profiles and the tested mean offset corrections. The saved report gives the
-results, uncertainty estimates, and known limits.
+will work for another experiment. Test the calibration on measurements that did
+not train the model. Compare calibrated and uncalibrated profiles with the same
+evaluation method. Useful checks include replicate matching, separation between
+batches, expected control behavior, and biological signal in held out
+perturbations.
 
-```bash
-POLARS_MAX_THREADS=8 OPENBLAS_NUM_THREADS=8 OMP_NUM_THREADS=8 \
-  uv run --locked python tools/benchmark_dataset_matching.py \
-  --output workspace/analysis/large_matching_run
-```
-
-The test uses published profiles after median absolute deviation normalization
-and the published selected features. It excludes each query dataset when it fits
-the saved inverse normal reference and candidate compound centers. Separate
-plates provide calibration and evaluation compounds. A fixed split keeps the
-calibration compounds out of evaluation. All eligible reference compounds remain
-candidates, including compounds outside the evaluation panel.
-
-The test compares uncalibrated profiles, two mean offset corrections, and Kotva
-with fixed values of `alpha=100` and `strength=0.5`. Evaluation scores do not
-select any parameter. The output reports ranks for each compound, summary
-accuracy at ranks 1, 5, and 10, reciprocal rank, and paired bootstrap intervals.
-It also saves a calibration model for each source and records input provenance.
-The bootstrap intervals resample compound identities while keeping all plate
-measurements for each compound together. The intervals describe the plates in
-the test, rather than future laboratories.
-
-The published feature mask already includes the query sources, so the test does
-not provide a fully external test of feature selection. The saved inverse normal
-transform differs from the original random JUMP transform, and the test does not
-apply Harmony or sphering. The available metadata also do not support matching
-dose and time. The limits remain even when retrieval improves.
-
-The full input and saved reference need substantial disk space and memory. The
-command stores its cache under `~/.cache/jump-hub/large-matching-v1/`. Keep the
-cache with the report if you need to repeat the same run.
+Choose model settings before you inspect the evaluation results. Do not use the
+same compounds to tune the model and report its performance. Repeat the test for
+each assay context, and check later plates for drift. A result from one assay
+does not show that the calibration will work for another assay.
