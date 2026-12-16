@@ -1,30 +1,42 @@
-# Integrate a new dataset with a frozen reference
+# Integrate a new dataset with a saved reference
 
-Use **Trommel for preprocessing state** and **Kotva for dataset-specific calibration**.
-The runnable [notebook](notebooks/19_calibrate_with_kotva.html) uses an existing
-reference, prepared query profiles, and a supplied anchor list to calibrate the
-query profiles, with an optional CSV export. Fit a separate calibration for each query/JUMP reference pair,
-using compatible preprocessing and shared anchors for that pair. Anchors may be
-shared negative or positive controls; the example uses shared compounds.
-Retrieval evaluation lives in the separate benchmark described in section 5.
-The commands below cover preparation, fitting, and application on your Parquet
-files. This is experimental reference mapping, **not an exact extension of the
-published JUMP Harmony fit**. No fitted full-JUMP bundle is supplied here.
+Trommel saves the preprocessing steps that define a reference. Kotva then fits
+a calibration between that reference and one new dataset. The runnable
+[notebook](notebooks/19_calibrate_with_kotva.html) shows the smallest version of
+the workflow. The commands on this page show how to prepare, fit, and apply the
+same workflow to Parquet files.
 
-The example's preparation table contains compound means from three source_2 TARGET2
-plates: 1053600674 and 1053599503 form the reference; 1053597936 supplies the new
-data. Preprocessing uses local DMSO MAD, reference-fitted INT and 32-component
-PCA. Features and compounds are sampled with seed 42. The first 24 sampled
-compounds are anchors; the remaining eight illustrate applying the correction
-to non-anchor rows, not a validation experiment. The notebook receives the
-reference profiles, query profiles, and anchor list. Rebuild these files with
-`uv run --locked python tools/prepare_calibration_example.py`.
+Fit a new calibration for each pair of query data and JUMP reference data. The
+two datasets must use compatible preprocessing, and they must contain the same
+calibration controls. The controls can be negative controls, positive controls,
+or shared perturbations. The example uses shared compounds.
 
-## 1. Capture the reference once
+The calibration is experimental. It does not extend the published JUMP Harmony
+fit exactly, and this repository does not provide a fitted reference for all
+JUMP data. Section 5 describes a separate retrieval test against the larger JUMP
+compound catalog.
 
-At the chosen processing checkpoint, save the original feature order, selection
-masks, recipe revision, input dataset identifiers, parameters, and fitted
-estimators. Export an existing original-library estimator without refitting it:
+The example uses a small set of JUMP compound profiles. One part provides the
+reference, and another part provides the query data. The preparation step
+normalizes each plate with its local DMSO controls. It then applies an inverse
+normal transform fitted on the reference and a principal component analysis.
+Some shared compounds train the calibration, and other compounds show how to
+apply the calibration. The example is a workflow demonstration rather than a
+validation experiment.
+
+The notebook reads reference profiles, query profiles, and a list of calibration
+compounds. You can rebuild the example files with the following command.
+
+```bash
+uv run --locked python tools/prepare_calibration_example.py
+```
+
+## 1. Save the reference processing steps
+
+Choose the processing stage where the reference and query data will meet. Save
+the feature order, feature masks, recipe revision, input dataset identifiers,
+parameters, and fitted estimators from the reference run. The following example
+exports an estimator that the original run already fitted.
 
 ```python
 from trommel import Estimator, Pipeline
@@ -39,35 +51,41 @@ reference = Pipeline(
 reference.save("artifacts/sphering_transform")
 ```
 
-The variables above come from your actual processing run; they cannot be
-recovered from the final corrected profile table alone. The input stage in this
-example is **sphering-input**, not raw CellProfiler data. Capture preceding
-reference-dependent steps too if you need raw-well input. Trommel can retain
-selected features, full empirical distributions (`FrozenINT`), PCA, standard
-scaling, and the original Spherize numerical transform. `FrozenINT` deliberately
-differs from the original stochastic INT; it must be applied consistently to
-both reference and query. It is not an exact reproduction of that original step.
+The variables in the example must come from the original processing run. You
+cannot recover them from the final corrected profile table. The example starts
+at the input to sphering, rather than at raw CellProfiler data. Save every earlier
+reference step if you want to start with raw well profiles.
 
-Keep local processing local: e.g. `PlateMAD` recomputes each incoming plate's
-control medians and unscaled MAD without saving reference plate statistics.
-Original QC or other local operations can use `LocalStep`; explicitly register
-the same callbacks with `Reference.load(..., local_steps=...)`. The Python
-functions in `tools/integrate_dataset.py` accept `local_steps` for fit/apply;
-the CLI intentionally does not import callback code from artifacts.
+Trommel can save selected features, full empirical distributions, principal
+component analysis, standard scaling, and the original Spherize transform.
+`FrozenINT` saves an empirical distribution and uses it for later inverse normal
+transforms. The saved transform differs from the random tie handling in the
+original JUMP transform, so you must use `FrozenINT` for both the saved reference
+and every query dataset.
 
-Harmony is a joint step and cannot be exported through this workflow. If a
-captured transform ends before Harmony, its matching reference must also be
-pre-Harmony. Do not label this output as the existing published JUMP space or
-concatenate it with post-Harmony profiles. A GPU-accelerated joint Harmony refit
-is an alternative, not a saved out-of-sample transform.
+Each query plate still needs its own local processing. For example, `PlateMAD`
+calculates control medians and unscaled median absolute deviations for each new
+plate. It does not reuse statistics from the reference plates. You can register
+other local operations with `LocalStep`, and you must pass the same functions to
+`Reference.load(..., local_steps=...)`. The Python functions in
+`tools/integrate_dataset.py` accept `local_steps` during fitting and application.
+The command line tool does not load Python functions from saved artifacts.
 
-### Rebuild and capture the published reference stages
+Harmony must fit the reference and query data together, so this workflow cannot
+save Harmony as a transform for later datasets. A saved transform that ends
+before Harmony must use reference profiles from before Harmony. Do not call the
+result the published JUMP profile space, and do not combine it with profiles from
+after Harmony. You can instead run Harmony again on the combined reference and
+query data. A GPU can make that joint fit faster, but it does not turn Harmony
+into a saved transform.
 
-`tools/rebuild_jump_reference.py` resumes from the published selected-feature
-checkpoints for ORF, CRISPR, compounds, or ALL. It does not rerun the upstream
-raw-well pipeline or JUMP-lite's separate TVN-EFAAR recipe. Use the local Trommel
-checkout containing `LegacySpherize`; this replacement uses NumPy/SciPy and does
-not import Pycytominer.
+### Rebuild published reference stages
+
+`tools/rebuild_jump_reference.py` starts from the published selected feature
+checkpoints for ORF, CRISPR, compounds, or ALL. The script does not repeat the
+earlier raw well pipeline or the separate TVN EFAAR recipe used by JUMP lite.
+Use a Trommel checkout that contains `LegacySpherize`. The replacement uses
+NumPy and SciPy, and it does not import Pycytominer.
 
 ```bash
 export PYTHONPATH=/path/to/trommel/src
@@ -80,31 +98,39 @@ uv run --locked --with scikit-learn==1.5.2 --with cupy-cuda12x==13.6.0 \
   python tools/rebuild_jump_reference.py harmony --dataset orf --output "$ROOT" --backend gpu
 ```
 
-GPU Harmony requires a working CUDA toolkit and driver. Replace `orf` with
-`crispr`, `all`, or `compound`; compounds skip sphering. Inputs retain S3 receipts
-and checksums. Sphering saves the centering and whitening state and validates
-the entire output against the published checkpoint. Its regularizer is recovered
-from the original candidate grid, not selected through a new biological benchmark.
-The historical covariance formula matches ORF and CRISPR; ALL uses the later SVD
-formula fitted in float64. The manifest records which transformation was fitted.
+GPU Harmony needs a working CUDA toolkit and driver. You can replace `orf` with
+`crispr`, `all`, or `compound`. Compound data skip sphering. The download step
+records S3 receipts and checksums. The sphering step saves its centering and
+whitening values, and it compares the full result with the published checkpoint.
+The script recovers the regularization value from the original candidate grid.
+It does not choose the value from a new biological test.
 
-Harmony saves corrected reference profiles, assignments, centers, batch encoding,
-and all cluster regression coefficients. These reproduce the new training fit,
-not necessarily the original published Harmony coordinates. This capture is not
-yet a new-query Harmony mapping API or an `integrate_dataset.py` reference bundle.
-CRISPR's downstream PCA/chromosome-arm correction is also outside this rerun.
+ORF and CRISPR use the historical covariance formula. ALL uses a later formula
+based on singular value decomposition, fitted with 64 bit floating point values.
+The manifest records the formula used for each fit.
 
-## 2. Bind the processed reference to its transform
+The Harmony step saves corrected reference profiles, cluster assignments,
+cluster centers, batch encoding, and regression values for every cluster. The
+saved values reproduce the new training fit. They may not reproduce the original
+published Harmony coordinates. The saved values also do not provide a Harmony
+mapping for new queries, and they are not an `integrate_dataset.py` reference
+bundle. The rerun does not include the later principal component analysis and
+chromosome arm correction used for CRISPR.
 
-From the JUMP Hub checkout, run `uv sync --locked --group dev`. Trommel 0.2.0 is
-not released yet; the dependency is pinned to an immutable standalone Git commit,
-not PyPI's older 0.1.7 API.
+## 2. Prepare a reference checkpoint
 
-Before preparing the checkpoint, add boolean **`is_calibration`** metadata to
-the reference and fitting query tables. Mark only preselected calibration
-measurements, reserving other compounds for evaluation. Both sides must select
-the same matching groups. Negative controls needed for local normalization
-are distinct from the shared perturbations used to train Kotva.
+Install the project dependencies with the following command. `jump_deps` 0.0.10
+includes Trommel 0.2.0 and Kotva 0.1.0 or later compatible versions.
+
+```bash
+uv sync --locked --group dev
+```
+
+Add an `is_calibration` column with true or false values to both the reference
+table and the query table used for fitting. Mark only the measurements chosen
+for calibration, and reserve the other compounds for evaluation. The reference
+and query tables must select the same matching groups. Controls used for local
+normalization are separate from the shared perturbations that train Kotva.
 
 ```bash
 uv run --locked python tools/integrate_dataset.py prepare \
@@ -114,11 +140,12 @@ uv run --locked python tools/integrate_dataset.py prepare \
   --output artifacts/jump_reference
 ```
 
-This applies the saved transform once, stores the resulting reference profiles
-and transform together, and records checksums. The table must not be transformed
-again. Preserve this checkpoint; new datasets never call `fit_reference`.
+The prepare command applies the saved transform once. It stores the transformed
+reference profiles with the transform, and it records checksums for both. Do not
+transform the saved table again. Keep the checkpoint because later datasets use
+it without calling `fit_reference`.
 
-## 3. Fit calibration for one new assay context
+## 3. Fit one assay context
 
 ```bash
 uv run --locked python tools/integrate_dataset.py fit \
@@ -130,28 +157,31 @@ uv run --locked python tools/integrate_dataset.py fit \
   --output artifacts/lab_A_calibration
 ```
 
-`sameby` identifies biologically matched groups, using metadata present in both
-tables. Use one assay context per fit; do not pool different labs/cells/doses/times
-and assume one correction generalizes. The defaults are pilot settings, not
-validated universal choices. Two shared groups is the software minimum, not an
-adequate experimental design recommendation.
+The `sameby` option names the metadata columns that identify the same biological
+groups in both tables. Fit each lab, cell type, dose, time point, and protocol as
+its own assay context. One correction should not be assumed to work across
+different contexts. The default values come from a pilot study and are not
+general recommendations. The software accepts two shared groups, but a useful
+experiment will usually need more.
 
-The command loads frozen preprocessing, processes query plates, constructs the
-single metadata/features pair for `kotva.calibrate`, and fits only rows marked
-`is_calibration=True`. Reference rows remain unchanged. It saves:
+The fit command loads the saved preprocessing and applies it to the query plates.
+It then passes one metadata table and one feature table to `kotva.calibrate`.
+Only rows where `is_calibration` is true train the model, and reference rows stay
+unchanged. The command saves four artifacts:
 
-- `transform/`: frozen preprocessing plus local-step definitions.
-- `model.npz`: the dataset-specific Kotva fit.
-- `query_calibrated.parquet`: query output with metadata preserved.
-- `checkpoint.json`: context/stage labels, feature schema, package versions,
-  reference-checkpoint digest, parameters, and checksums.
+- `transform/` contains the saved preprocessing and definitions for local steps.
+- `model.npz` contains the Kotva calibration for this dataset.
+- `query_calibrated.parquet` contains the calibrated query profiles and metadata.
+- `checkpoint.json` contains the context, processing stage, feature order,
+  package versions, parameters, checksums, and reference checkpoint digest.
 
-Stage and context labels are explicit safeguards, not automatic scientific
-validation of the input. Check held-out perturbations, replicate retrieval,
-batch mixing, and preservation of biology before accepting a fit. Evaluation
-compounds must not be used to tune the model and then reported as held out.
+The context and processing stage labels prevent accidental reuse with a different
+input. They do not prove that two experiments are biologically compatible. Test
+held out perturbations, replicate retrieval, batch mixing, and biological signal
+before accepting a calibration. Do not tune the model with evaluation compounds
+and later report the same compounds as held out results.
 
-## 4. Apply during high-throughput processing
+## 4. Apply the calibration to later plates
 
 ```bash
 uv run --locked python tools/integrate_dataset.py apply \
@@ -161,33 +191,36 @@ uv run --locked python tools/integrate_dataset.py apply \
   --output next_plate_calibrated.parquet
 ```
 
-Only local statistics are recomputed; neither reference parameters nor Kotva are
-refitted. Incoming plates need the controls required by local steps, but no
-`is_calibration` flags or shared compounds merely to apply the saved model.
-Use complete plate/cohort units, with grouping keys unique across sources and
-batches. Arbitrary row chunks change local estimates. Monitor drift and validate
-new plates rather than treating the context label as evidence of compatibility.
+The apply command recalculates only the local statistics. It does not fit the
+reference or Kotva again. Each new plate still needs the controls required by
+its local steps. It does not need an `is_calibration` column or shared compounds
+when it uses an existing model.
 
-All outputs require new paths. Missing features, invalid controls, wrong
-stage/context, altered checkpoint data, and feature-order mismatches fail rather
-than silently dropping features or fitting replacements. Feature order comes
-from `Reference.output_features`, including PCA coordinates; do not infer it
-from `Cells_`/`Nuclei_` prefixes. Both libraries are currently in-memory: processing
-whole plates can bound query memory but constructing full-reference INT still
-requires the full reference distribution. Reference artifacts may retain
-individual reference values and are not anonymized.
+Apply the model to complete plates or complete cohorts. Make every grouping key
+unique across sources and batches. Splitting a plate into arbitrary row groups
+changes its local estimates. Check new plates for drift instead of treating the
+context label as proof that they match the fitted assay.
 
-## 5. Validate matching against the larger catalog
+Every output path must be new. The command stops when features are missing,
+controls are invalid, the stage or context is wrong, checkpoint files changed,
+or feature order does not match. It does not silently remove features or fit a
+replacement. Read the feature order from `Reference.output_features`, including
+principal component coordinates. Do not infer features from prefixes such as
+`Cells_` or `Nuclei_`.
 
-The small notebook is a workflow demonstration, not evidence that calibration
-generalizes. A separate, network-heavy benchmark evaluates matching against the
-JUMP compound catalog without making the tutorial download the full reference:
+Trommel and Kotva hold their working data in memory. Processing complete plates
+can limit memory use for the query data, but a full empirical inverse normal
+transform still needs the full reference distribution. Saved reference files may
+contain values from individual reference wells, and the files are not anonymous.
 
-The saved December 7, 2026 run is in
-`workspace/analysis/large_dataset_matching_2026-12-07/`. Against 115,794 candidate
-compounds, Kotva improves top-1 accuracy from 12.61% to 17.63% over 896 held-out
-compound–plate queries; full mean shifting reaches 13.62%. See its `README.md`
-for source-level results, paired uncertainty, and limitations.
+## 5. Test matching against the larger catalog
+
+The small notebook shows the workflow, but it does not show that calibration
+works for new experiments. A separate test uses a larger part of the JUMP
+compound catalog. The test keeps the calibration compounds separate from the
+compounds used for evaluation. Kotva improves matching over the uncalibrated
+profiles and the tested mean offset corrections. The saved report gives the
+results, uncertainty estimates, and known limits.
 
 ```bash
 POLARS_MAX_THREADS=8 OPENBLAS_NUM_THREADS=8 OMP_NUM_THREADS=8 \
@@ -195,26 +228,28 @@ POLARS_MAX_THREADS=8 OPENBLAS_NUM_THREADS=8 OMP_NUM_THREADS=8 \
   --output workspace/analysis/large_matching_run
 ```
 
-This uses the published MAD-normalized intermediate and 737 published selected
-features. It excludes all source_2 and source_3 wells from fitting the new frozen
-INT reference and from the candidate compound centroids. For each query source,
-one plate supplies calibration compounds; two different plates supply evaluation
-compounds. A fixed hash split reserves one quarter of shared compounds for
-calibration and the rest for evaluation. All eligible reference compounds remain
-retrieval candidates, including compounds outside the evaluation panel.
+The test uses published profiles after median absolute deviation normalization
+and the published selected features. It excludes each query dataset when it fits
+the saved inverse normal reference and candidate compound centers. Separate
+plates provide calibration and evaluation compounds. A fixed split keeps the
+calibration compounds out of evaluation. All eligible reference compounds remain
+candidates, including compounds outside the evaluation panel.
 
-Compare uncalibrated profiles, half/full mean-offset corrections, and Kotva with
-fixed `alpha=100, strength=0.5`. No parameters are selected using evaluation
-scores. Outputs include per-compound ranks, per-plate and pooled top-1/top-5/top-10
-accuracy, reciprocal rank, paired bootstrap intervals, source-specific saved
-calibration models, and input/checkpoint provenance. Bootstrap intervals resample
-compound identities while retaining their plate measurements; they are
-conditional on these plates, not confidence intervals over new laboratories.
+The test compares uncalibrated profiles, two mean offset corrections, and Kotva
+with fixed values of `alpha=100` and `strength=0.5`. Evaluation scores do not
+select any parameter. The output reports ranks for each compound, summary
+accuracy at ranks 1, 5, and 10, reciprocal rank, and paired bootstrap intervals.
+It also saves a calibration model for each source and records input provenance.
+The bootstrap intervals resample compound identities while keeping all plate
+measurements for each compound together. The intervals describe the plates in
+the test, rather than future laboratories.
 
-The published feature mask includes query sources, so this is not fully external
-feature-selection validation. Frozen INT is not the original stochastic JUMP INT,
-and this experiment does not apply Harmony or sphering. Dose/time matching is not
-available here. These limitations apply even if retrieval improves substantially.
-The full input and frozen reference are cached under
-`~/.cache/jump-hub/large-matching-v1/`; budget several GB of disk and tens of GB of
-RAM. Keep that cache with the report if you need to replay its exact fitted state.
+The published feature mask already includes the query sources, so the test does
+not provide a fully external test of feature selection. The saved inverse normal
+transform differs from the original random JUMP transform, and the test does not
+apply Harmony or sphering. The available metadata also do not support matching
+dose and time. The limits remain even when retrieval improves.
+
+The full input and saved reference need substantial disk space and memory. The
+command stores its cache under `~/.cache/jump-hub/large-matching-v1/`. Keep the
+cache with the report if you need to repeat the same run.
