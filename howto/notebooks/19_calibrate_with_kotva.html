@@ -528,9 +528,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#choose-the-reference-and-anchors" id="toc-choose-the-reference-and-anchors" class="nav-link active" data-scroll-target="#choose-the-reference-and-anchors">1. Choose the reference and anchors</a></li>
-  <li><a href="#fit-and-apply" id="toc-fit-and-apply" class="nav-link" data-scroll-target="#fit-and-apply">2. Fit and apply</a></li>
-  <li><a href="#export-calibrated-profiles-optional" id="toc-export-calibrated-profiles-optional" class="nav-link" data-scroll-target="#export-calibrated-profiles-optional">3. Export calibrated profiles (optional)</a></li>
+  <li><a href="#choose-the-reference-and-calibration-compounds" id="toc-choose-the-reference-and-calibration-compounds" class="nav-link active" data-scroll-target="#choose-the-reference-and-calibration-compounds">1. Choose the reference and calibration compounds</a></li>
+  <li><a href="#fit-and-apply-the-calibration" id="toc-fit-and-apply-the-calibration" class="nav-link" data-scroll-target="#fit-and-apply-the-calibration">2. Fit and apply the calibration</a></li>
+  <li><a href="#export-the-calibrated-profiles" id="toc-export-the-calibrated-profiles" class="nav-link" data-scroll-target="#export-the-calibrated-profiles">3. Export the calibrated profiles</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/broadinstitute/jump_hub/edit/main/scripts/19_calibrate_with_kotva.py" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/broadinstitute/jump_hub/blob/main/scripts/19_calibrate_with_kotva.py" class="toc-action"><i class="bi empty"></i>View source</a></li><li><a href="https://github.com/broadinstitute/jump_hub/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div><div class="quarto-alternate-formats"><h2>Other Formats</h2><ul><li><a href="19_calibrate_with_kotva.ipynb" download="19_calibrate_with_kotva.ipynb"><i class="bi bi-journal-code"></i>Jupyter</a></li></ul></div></nav>
     </div>
@@ -557,28 +557,30 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>Start with an existing JUMP reference, your preprocessed profiles, and a list of shared anchors. Anchors may be negative or positive controls measured in both datasets. Fit a separate calibration for each query/JUMP reference pair. This example uses a small real-JUMP reference, not published JUMP/Harmony coordinates.</p>
-<div id="e912682d" class="cell" title="Imports" data-execution_count="1">
+<p>Use a saved JUMP reference, preprocessed query profiles, and shared calibration controls. The controls must be measured in both datasets. Fit a new calibration for each pair of query data and reference data. The example uses a small JUMP reference. It does not use the published JUMP Harmony coordinates.</p>
+<div id="39f5522d" class="cell" title="Imports" data-execution_count="1">
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> kotva <span class="im">import</span> calibrate</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<section id="choose-the-reference-and-anchors" class="level2">
-<h2 class="anchored" data-anchor-id="choose-the-reference-and-anchors">1. Choose the reference and anchors</h2>
-<p>Both tables contain <code>compound</code> and the same numeric feature columns. Replace these files with your reference, query, and supplied anchor list.</p>
-<div id="5e89aaa7" class="cell" data-execution_count="2">
-<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>jump_dataset <span class="op">=</span> <span class="st">"jump_target2_example"</span></span>
+<section id="choose-the-reference-and-calibration-compounds" class="level2">
+<h2 class="anchored" data-anchor-id="choose-the-reference-and-calibration-compounds">1. Choose the reference and calibration compounds</h2>
+<p>The reference and query tables contain a <code>compound</code> column and the same numeric feature columns. Replace the example files with your own reference, query, and list of shared calibration compounds.</p>
+<div id="1218c6ac" class="cell" data-execution_count="2">
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>jump_dataset <span class="op">=</span> <span class="st">"jump_reference_example"</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>DATA_URL <span class="op">=</span> (</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"https://raw.githubusercontent.com/broadinstitute/jump_hub/main/howto/notebooks"</span></span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>reference <span class="op">=</span> pd.read_csv(<span class="ss">f"</span><span class="sc">{</span>DATA_URL<span class="sc">}</span><span class="ss">/calibration_reference.csv"</span>)</span>
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>query <span class="op">=</span> pd.read_csv(<span class="ss">f"</span><span class="sc">{</span>DATA_URL<span class="sc">}</span><span class="ss">/calibration_query.csv"</span>)</span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>anchors <span class="op">=</span> pd.read_json(<span class="ss">f"</span><span class="sc">{</span>DATA_URL<span class="sc">}</span><span class="ss">/calibration_anchors.json"</span>, typ<span class="op">=</span><span class="st">"series"</span>).tolist()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>calibration_compounds <span class="op">=</span> pd.read_json(</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"</span><span class="sc">{</span>DATA_URL<span class="sc">}</span><span class="ss">/calibration_anchors.json"</span>, typ<span class="op">=</span><span class="st">"series"</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>).tolist()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 </section>
-<section id="fit-and-apply" class="level2">
-<h2 class="anchored" data-anchor-id="fit-and-apply">2. Fit and apply</h2>
-<p>Mark the supplied anchors in both datasets. Kotva uses them to fit the calibration, then applies it to all query rows; the reference stays unchanged.</p>
-<div id="636159be" class="cell" data-execution_count="3">
+<section id="fit-and-apply-the-calibration" class="level2">
+<h2 class="anchored" data-anchor-id="fit-and-apply-the-calibration">2. Fit and apply the calibration</h2>
+<p>Mark the shared calibration compounds in both tables. Kotva fits the calibration from those rows and applies it to every query row. The reference rows stay unchanged.</p>
+<div id="21768560" class="cell" data-execution_count="3">
 <div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>profiles <span class="op">=</span> pd.concat(</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    [</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>        reference.assign(is_reference<span class="op">=</span><span class="va">True</span>),</span>
@@ -587,7 +589,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    ignore_index<span class="op">=</span><span class="va">True</span>,</span>
 <span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>meta <span class="op">=</span> profiles[[<span class="st">"compound"</span>, <span class="st">"is_reference"</span>]].copy()</span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>meta[<span class="st">"is_calibration"</span>] <span class="op">=</span> meta[<span class="st">"compound"</span>].isin(anchors)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>meta[<span class="st">"is_calibration"</span>] <span class="op">=</span> meta[<span class="st">"compound"</span>].isin(calibration_compounds)</span>
 <span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>features <span class="op">=</span> reference.columns.drop(<span class="st">"compound"</span>).tolist()</span>
 <span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>calibrated <span class="op">=</span> calibrate(meta, profiles[features], sameby<span class="op">=</span>[<span class="st">"compound"</span>])</span>
 <span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>query[features] <span class="op">=</span> calibrated[<span class="op">~</span>meta[<span class="st">"is_reference"</span>]]</span>
@@ -752,10 +754,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 </section>
-<section id="export-calibrated-profiles-optional" class="level2">
-<h2 class="anchored" data-anchor-id="export-calibrated-profiles-optional">3. Export calibrated profiles (optional)</h2>
-<p>To target another JUMP dataset, load its reference and compatible preprocessed query profiles, supply their shared anchors, and fit again. Do not reuse a calibration across different reference spaces.</p>
-<div id="4b5e96ed" class="cell" data-execution_count="4">
+<section id="export-the-calibrated-profiles" class="level2">
+<h2 class="anchored" data-anchor-id="export-the-calibrated-profiles">3. Export the calibrated profiles</h2>
+<p>Fit a new calibration when you change the JUMP reference or the assay context. Load the matching reference and compatible query profiles, and provide the shared calibration compounds again. Do not reuse a calibration with a different reference.</p>
+<div id="94e4f06b" class="cell" data-execution_count="4">
 <div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>query.to_csv(<span class="ss">f"</span><span class="sc">{</span>jump_dataset<span class="sc">}</span><span class="ss">_calibrated_profiles.csv"</span>, index<span class="op">=</span><span class="va">False</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 

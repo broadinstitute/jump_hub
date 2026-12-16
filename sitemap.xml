@@ -2,114 +2,114 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://broadinstitute.github.io/jump_hub/CONTRIBUTING.html</loc>
-    <lastmod>2026-12-16T19:38:27.923Z</lastmod>
+    <lastmod>2026-12-16T21:11:50.900Z</lastmod>
   </url>
   <url>
     <loc>https://broadinstitute.github.io/jump_hub/explanations/FAQ.html</loc>
-    <lastmod>2026-12-16T19:38:27.923Z</lastmod>
+    <lastmod>2026-12-16T21:11:50.901Z</lastmod>
   </url>
   <url>
     <loc>https://broadinstitute.github.io/jump_hub/howto/maintenance/1_project_manifest.html</loc>
-    <lastmod>2026-12-16T19:38:27.924Z</lastmod>
+    <lastmod>2026-12-16T21:11:50.902Z</lastmod>
   </url>
   <url>
     <loc>https://broadinstitute.github.io/jump_hub/howto/integrate_new_dataset.html</loc>
-    <lastmod>2026-12-16T19:38:27.923Z</lastmod>
+    <lastmod>2026-12-16T21:11:50.901Z</lastmod>
   </url>
   <url>
     <loc>https://broadinstitute.github.io/jump_hub/howto/interactive/0_overview.html</loc>
-    <lastmod>2026-12-16T19:38:27.923Z</lastmod>
+    <lastmod>2026-12-16T21:11:50.901Z</lastmod>
   </url>
   <url>
     <loc>https://broadinstitute.github.io/jump_hub/howto/notebooks/16_query_genes_externally.html</loc>
-    <lastmod>2026-12-16T19:39:08.167Z</lastmod>
+    <lastmod>2026-12-16T21:12:33.443Z</lastmod>
   </url>
   <url>
     <loc>https://broadinstitute.github.io/jump_hub/howto/notebooks/17_mislocus_example.html</loc>
-    <lastmod>2026-12-16T19:38:27.924Z</lastmod>
+    <lastmod>2026-12-16T21:11:50.902Z</lastmod>
   </url>
   <url>
     <loc>https://broadinstitute.github.io/jump_hub/howto/notebooks/0_overview.html</loc>
-    <lastmod>2026-12-16T19:38:27.924Z</lastmod>
+    <lastmod>2026-12-16T21:11:50.902Z</lastmod>
   </url>
   <url>
     <loc>https://broadinstitute.github.io/jump_hub/howto/notebooks/14_display_perturbation_images.html</loc>
-    <lastmod>2026-12-16T19:39:07.543Z</lastmod>
+    <lastmod>2026-12-16T21:12:32.371Z</lastmod>
   </url>
   <url>
     <loc>https://broadinstitute.github.io/jump_hub/howto/notebooks/11_retrieve_profiles.html</loc>
-    <lastmod>2026-12-16T19:39:06.503Z</lastmod>
+    <lastmod>2026-12-16T21:12:30.773Z</lastmod>
   </url>
   <url>
     <loc>https://broadinstitute.github.io/jump_hub/index.html</loc>
-    <lastmod>2026-12-16T19:38:27.924Z</lastmod>
+    <lastmod>2026-12-16T21:11:50.903Z</lastmod>
   </url>
   <url>
     <loc>https://broadinstitute.github.io/jump_hub/readme.html</loc>
-    <lastmod>2026-12-16T19:38:27.924Z</lastmod>
+    <lastmod>2026-12-16T21:11:50.903Z</lastmod>
   </url>
   <url>
     <loc>https://broadinstitute.github.io/jump_hub/reference/01_chemical_query.html</loc>
-    <lastmod>2026-12-16T19:38:27.925Z</lastmod>
+    <lastmod>2026-12-16T21:11:50.903Z</lastmod>
   </url>
   <url>
     <loc>https://broadinstitute.github.io/jump_hub/reference/02_production_metadata.html</loc>
-    <lastmod>2026-12-16T19:38:27.925Z</lastmod>
+    <lastmod>2026-12-16T21:11:50.903Z</lastmod>
   </url>
   <url>
     <loc>https://broadinstitute.github.io/jump_hub/reference/glossary.html</loc>
-    <lastmod>2026-12-16T19:38:27.925Z</lastmod>
+    <lastmod>2026-12-16T21:11:50.903Z</lastmod>
   </url>
   <url>
     <loc>https://broadinstitute.github.io/jump_hub/reference/00_gene_index.html</loc>
-    <lastmod>2026-12-16T19:39:10.101Z</lastmod>
+    <lastmod>2026-12-16T21:12:37.051Z</lastmod>
   </url>
   <url>
     <loc>https://broadinstitute.github.io/jump_hub/misc/terra_workspace.html</loc>
-    <lastmod>2026-12-16T19:38:27.924Z</lastmod>
+    <lastmod>2026-12-16T21:11:50.903Z</lastmod>
   </url>
   <url>
     <loc>https://broadinstitute.github.io/jump_hub/cite.html</loc>
-    <lastmod>2026-12-16T19:38:27.923Z</lastmod>
+    <lastmod>2026-12-16T21:11:50.901Z</lastmod>
   </url>
   <url>
     <loc>https://broadinstitute.github.io/jump_hub/announcements.html</loc>
-    <lastmod>2026-12-16T19:38:27.923Z</lastmod>
+    <lastmod>2026-12-16T21:11:50.901Z</lastmod>
   </url>
   <url>
     <loc>https://broadinstitute.github.io/jump_hub/howto/notebooks/18_process_new_data.html</loc>
-    <lastmod>2026-12-16T19:39:08.477Z</lastmod>
+    <lastmod>2026-12-16T21:12:33.999Z</lastmod>
   </url>
   <url>
     <loc>https://broadinstitute.github.io/jump_hub/howto/notebooks/12_add_metadata.html</loc>
-    <lastmod>2026-12-16T19:39:06.821Z</lastmod>
+    <lastmod>2026-12-16T21:12:31.300Z</lastmod>
   </url>
   <url>
     <loc>https://broadinstitute.github.io/jump_hub/howto/notebooks/15_explore_distance_clusters.html</loc>
-    <lastmod>2026-12-16T19:39:07.866Z</lastmod>
+    <lastmod>2026-12-16T21:12:32.915Z</lastmod>
   </url>
   <url>
     <loc>https://broadinstitute.github.io/jump_hub/howto/notebooks/13_calculate_activity.html</loc>
-    <lastmod>2026-12-16T19:39:07.139Z</lastmod>
+    <lastmod>2026-12-16T21:12:31.828Z</lastmod>
   </url>
   <url>
     <loc>https://broadinstitute.github.io/jump_hub/howto/notebooks/19_calibrate_with_kotva.html</loc>
-    <lastmod>2026-12-16T19:39:08.892Z</lastmod>
+    <lastmod>2026-12-16T21:12:34.576Z</lastmod>
   </url>
   <url>
     <loc>https://broadinstitute.github.io/jump_hub/howto/interactive/1_jumprr_steps.html</loc>
-    <lastmod>2026-12-16T19:38:27.924Z</lastmod>
+    <lastmod>2026-12-16T21:11:50.902Z</lastmod>
   </url>
   <url>
     <loc>https://broadinstitute.github.io/jump_hub/howto/maintenance/2_mirror_zenodo_to_cpg.html</loc>
-    <lastmod>2026-12-16T19:38:27.924Z</lastmod>
+    <lastmod>2026-12-16T21:11:50.902Z</lastmod>
   </url>
   <url>
     <loc>https://broadinstitute.github.io/jump_hub/explanations/data_description.html</loc>
-    <lastmod>2026-12-16T19:38:27.923Z</lastmod>
+    <lastmod>2026-12-16T21:11:50.901Z</lastmod>
   </url>
   <url>
     <loc>https://broadinstitute.github.io/jump_hub/explanations/quirks_details.html</loc>
-    <lastmod>2026-12-16T19:38:27.923Z</lastmod>
+    <lastmod>2026-12-16T21:11:50.901Z</lastmod>
   </url>
 </urlset>

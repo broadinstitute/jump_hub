@@ -664,7 +664,7 @@ window.Quarto = {
 </tbody>
 </table>
 <p>The first four steps can be reproduced (to float32 precision) by reusing what JUMP fitted, so we do them here. Harmony has no way to transform new samples without refitting, so the final section explains the options.</p>
-<div id="9844f12c" class="cell" title="Imports" data-execution_count="1">
+<div id="45a51cdf" class="cell" title="Imports" data-execution_count="1">
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> polars <span class="im">as</span> pl</span>
@@ -675,7 +675,7 @@ window.Quarto = {
 <section id="locate-jumps-published-files" class="level2">
 <h2 class="anchored" data-anchor-id="locate-jumps-published-files">Locate JUMP’s published files</h2>
 <p>We take the compound profiles from the version-controlled manifest. The Cell Painting Gallery also publishes the output of every intermediate step next to the final file. We use them to read JUMP’s fitted feature lists and value distributions, and to check our results.</p>
-<div id="27936911" class="cell" title="Locate the JUMP compound pipeline outputs" data-execution_count="2">
+<div id="aed9055d" class="cell" title="Locate the JUMP compound pipeline outputs" data-execution_count="2">
 <div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>INDEX_FILE <span class="op">=</span> <span class="st">"https://raw.githubusercontent.com/jump-cellpainting/datasets/v0.11.0/manifests/profile_index.json"</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>profile_index <span class="op">=</span> requests.get(INDEX_FILE).json()</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>compound <span class="op">=</span> <span class="bu">next</span>(entry <span class="cf">for</span> entry <span class="kw">in</span> profile_index <span class="cf">if</span> entry[<span class="st">"subset"</span>] <span class="op">==</span> <span class="st">"compound"</span>)</span>
@@ -704,7 +704,7 @@ https://cellpainting-gallery.s3.amazonaws.com/cpg0016-jump/source_all/workspace/
 </div>
 </div>
 <p>Reading a Parquet schema downloads only the column names, not the data. The columns of <code>profiles_var</code> are the features that survived the <code>var</code> step. The columns of <code>profiles_var_mad_int_featselect</code> are the features that survived <code>featselect</code>, in the order Harmony uses.</p>
-<div id="6793f36b" class="cell" title="Get JUMP's feature lists" data-execution_count="3">
+<div id="6fe723bd" class="cell" title="Get JUMP's feature lists" data-execution_count="3">
 <div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> feature_columns(url: <span class="bu">str</span>) <span class="op">-&gt;</span> <span class="bu">list</span>[<span class="bu">str</span>]:</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> [</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>        col <span class="cf">for</span> col <span class="kw">in</span> pl.read_parquet_schema(url) <span class="cf">if</span> <span class="kw">not</span> col.startswith(<span class="st">"Metadata"</span>)</span>
@@ -727,7 +727,7 @@ https://cellpainting-gallery.s3.amazonaws.com/cpg0016-jump/source_all/workspace/
 <h2 class="anchored" data-anchor-id="load-the-new-data">Load the new data</h2>
 <p>For this example we pretend that one JUMP plate is new data. That lets us check every step against JUMP’s published output. The well-level profiles of each plate are on the Cell Painting Gallery under <code>cpg0016-jump/&lt;source&gt;/workspace/profiles/&lt;batch&gt;/&lt;plate&gt;/&lt;plate&gt;.parquet</code>, and the perturbation in each well is in the <a href="https://github.com/jump-cellpainting/datasets/tree/v0.11.0/metadata">JUMP metadata</a>.</p>
 <p><strong>To use your own data</strong>, replace this cell with one that loads your well-level profiles into <code>new_profiles</code>, with the columns listed above. Set <code>NEGCON</code> to the identifier of your negative control wells.</p>
-<div id="3936ced5" class="cell" title="Load the example plate and its metadata" data-execution_count="4">
+<div id="b3a4870b" class="cell" title="Load the example plate and its metadata" data-execution_count="4">
 <div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>METADATA <span class="op">=</span> (</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"https://raw.githubusercontent.com/jump-cellpainting/datasets/v0.11.0/metadata"</span></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>)</span>
@@ -755,7 +755,7 @@ https://cellpainting-gallery.s3.amazonaws.com/cpg0016-jump/source_all/workspace/
 <section id="check-the-input" class="level2">
 <h2 class="anchored" data-anchor-id="check-the-input">Check the input</h2>
 <p>Like the recipe, we drop wells without a usable perturbation identifier: missing, untreated, unknown or bad constructs (<a href="https://github.com/broadinstitute/jump-profiling-recipe/blob/v0.6.0/src/jump_profiling_recipe/preprocessing/metadata.py#L26-L28">source</a>). We also check that every feature JUMP uses exists and has no missing values, and that every plate has negative controls.</p>
-<div id="8137bf4f" class="cell" title="Validate the input" data-execution_count="5">
+<div id="a358d7ab" class="cell" title="Validate the input" data-execution_count="5">
 <div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>EXCLUDED <span class="op">=</span> [</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"JCP2022_999999"</span>,</span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"JCP2022_UNKNOWN"</span>,</span>
@@ -820,7 +820,7 @@ https://cellpainting-gallery.s3.amazonaws.com/cpg0016-jump/source_all/workspace/
 <h2 class="anchored" data-anchor-id="var-and-mad-per-plate-normalization"><code>var</code> and <code>mad</code>: per-plate normalization</h2>
 <p>We keep JUMP’s variant features. Then, for each plate, we subtract the median of its negative control wells and divide by their median absolute deviation (MAD). The compound pipeline uses only negative controls for these statistics (<code>"use_mad_negcon": true</code> in the <a href="https://github.com/broadinstitute/jump-profiling-recipe/blob/v0.6.0/inputs/config/compound.json">configuration</a>), and the MAD is <em>not</em> rescaled by 1.4826 (<a href="https://github.com/broadinstitute/jump-profiling-recipe/blob/v0.6.0/src/jump_profiling_recipe/preprocessing/stats.py#L75-L78">source</a>).</p>
 <p>JUMP dropped any feature whose MAD was zero on <em>any</em> of its plates. If one of your plates has a zero MAD in a JUMP feature, the division gives infinity. That usually means the plate has too few control wells or a technical problem.</p>
-<div id="3ea4ece5" class="cell" title="MAD-normalize each plate against its negative controls" data-execution_count="6">
+<div id="5244341b" class="cell" title="MAD-normalize each plate against its negative controls" data-execution_count="6">
 <div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> mad_normalize(</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    profiles: pl.DataFrame, features: <span class="bu">list</span>[<span class="bu">str</span>], negcon: <span class="bu">str</span></span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>) <span class="op">-&gt;</span> pl.DataFrame:</span>
@@ -936,7 +936,7 @@ https://cellpainting-gallery.s3.amazonaws.com/cpg0016-jump/source_all/workspace/
 <p><span class="math display">\[\mathrm{INT}(x) = \Phi^{-1}\left(\frac{\mathrm{rank}(x) - 3/8}{n + 1/4}\right)\]</span></p>
 <p>Running this on your data alone would rank your wells among themselves. Their values would then depend on what else is in your experiment. Instead we rank each value among JUMP’s MAD-normalized values (<code>profiles_var_mad</code>). That is what you would get by adding your wells to JUMP before the transformation, because a few extra wells barely change the ranks of 800,000.</p>
 <p>We need only the features that survive <code>featselect</code>. We stream JUMP’s columns in chunks to keep memory low (each feature is ~4 MB to download).</p>
-<div id="9637e9de" class="cell" title="Rank-based inverse normal transformation against the JUMP reference" data-execution_count="7">
+<div id="499835d2" class="cell" title="Rank-based inverse normal transformation against the JUMP reference" data-execution_count="7">
 <div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> jump_rank_int(values: np.ndarray, reference: np.ndarray) <span class="op">-&gt;</span> np.ndarray:</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    reference <span class="op">=</span> np.sort(reference)</span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Ties get the average rank (1-based); the recipe breaks them at random.</span></span>
@@ -961,7 +961,7 @@ https://cellpainting-gallery.s3.amazonaws.com/cpg0016-jump/source_all/workspace/
 <section id="featselect" class="level2">
 <h2 class="anchored" data-anchor-id="featselect"><code>featselect</code></h2>
 <p>We already transformed only JUMP’s selected features, so this step consists of keeping JUMP’s feature order.</p>
-<div id="15edf8f2" class="cell" title="Assemble the processed profiles" data-execution_count="8">
+<div id="e1cccf39" class="cell" title="Assemble the processed profiles" data-execution_count="8">
 <div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>processed <span class="op">=</span> pl.concat(</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    [</span>
 <span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>        normalized.select(pl.col(<span class="st">"^Metadata_.*$"</span>)),</span>
@@ -1056,7 +1056,7 @@ https://cellpainting-gallery.s3.amazonaws.com/cpg0016-jump/source_all/workspace/
 <h2 class="anchored" data-anchor-id="check-against-jump">Check against JUMP</h2>
 <p>Because our example plate is part of JUMP, its processed profiles should match the published <code>profiles_var_mad_int_featselect</code> file. The only expected differences are float32 rounding and the handling of ties.</p>
 <p>With your own data, skip this cell: no published values exist to compare against.</p>
-<div id="0fdcb888" class="cell" title="Compare with the published profiles" data-execution_count="9">
+<div id="dcd2b840" class="cell" title="Compare with the published profiles" data-execution_count="9">
 <div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>published <span class="op">=</span> pl.read_parquet(</span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"</span><span class="sc">{</span>JUMP_DIR<span class="sc">}</span><span class="ss">/profiles_var_mad_int_featselect.parquet"</span>,</span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    columns<span class="op">=</span>[<span class="st">"Metadata_Plate"</span>, <span class="st">"Metadata_Well"</span>, <span class="op">*</span>featselect_features],</span>
@@ -1075,7 +1075,7 @@ https://cellpainting-gallery.s3.amazonaws.com/cpg0016-jump/source_all/workspace/
 <pre><code>382 of 382 wells matched, maximum absolute difference: 0.00012</code></pre>
 </div>
 </div>
-<div id="a542ffe9" class="cell" data-execution_count="10">
+<div id="12e0d75b" class="cell" data-execution_count="10">
 <div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>feature <span class="op">=</span> <span class="st">"Cells_Intensity_MeanIntensity_DNA"</span></span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">9</span>, <span class="dv">4</span>))</span>
 <span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].scatter(normalized[feature], processed[feature], s<span class="op">=</span><span class="dv">8</span>)  <span class="co"># same row order</span></span>
