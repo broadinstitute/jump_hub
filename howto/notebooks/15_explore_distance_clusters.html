@@ -283,7 +283,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../howto/notebooks/0_overview.html">How-To: Notebooks</a></li><li class="breadcrumb-item"><a href="../../howto/notebooks/15_explore_distance_clusters.html">Explore perturbation clusters</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../howto/integrate_new_dataset.html">How-To: Notebooks</a></li><li class="breadcrumb-item"><a href="../../howto/notebooks/15_explore_distance_clusters.html">Explore perturbation clusters</a></li></ol></nav>
         <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -400,6 +400,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../../howto/integrate_new_dataset.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Integrate a new dataset</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../../howto/notebooks/0_overview.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Overview of Notebooks</span></a>
   </div>
@@ -444,6 +450,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <div class="sidebar-item-container"> 
   <a href="../../howto/notebooks/17_mislocus_example.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Example: protein localization with MisLocus</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../howto/notebooks/18_process_new_data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Process new data with the JUMP pipeline</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../howto/notebooks/19_calibrate_with_kotva.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Calibrate your data to a JUMP reference</span></a>
   </div>
 </li>
       </ul>
@@ -512,7 +530,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <main class="content" id="quarto-document-content">
 
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../howto/notebooks/0_overview.html">How-To: Notebooks</a></li><li class="breadcrumb-item"><a href="../../howto/notebooks/15_explore_distance_clusters.html">Explore perturbation clusters</a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../howto/integrate_new_dataset.html">How-To: Notebooks</a></li><li class="breadcrumb-item"><a href="../../howto/notebooks/15_explore_distance_clusters.html">Explore perturbation clusters</a></li></ol></nav>
 <div class="quarto-title">
 <h1 class="title">Explore perturbation clusters</h1>
 </div>
@@ -534,7 +552,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>To find perturbations with similar profiles, start with the <a href="https://github.com/broadinstitute/monorepo/tree/main/libs/jump_rr#quick-data-access">browsable Matches tables</a>. These show the top 100 most correlated/anticorrelated matches per perturbation rather than the full all-vs-all matrix.</p>
 <p>For comparisons outside those matches, the full cosine-similarity matrices are available on <a href="https://zenodo.org/records/20496083">Zenodo</a> and mirrored on Cell Painting Gallery. Here we query the CRISPR matrix to compare three perturbations without loading the entire matrix into memory.</p>
 <hr>
-<div id="389c2e63" class="cell" title="Imports" data-execution_count="1">
+<div id="d0c29283" class="cell" title="Imports" data-execution_count="1">
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> random <span class="im">import</span> choices, seed</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
@@ -543,7 +561,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <p>We use a versioned Cell Painting Gallery mirror of the Zenodo release for reproducibility and faster HTTP range reads. Polars can read the metadata and selected columns without downloading the full 239 MB file. Avoid calling <code>head().collect()</code> on the full-width matrix: even a few rows would request all 7,977 columns.</p>
 <p>The stored values are <strong>cosine similarities</strong>: 1 means profiles point in the same direction, 0 means they are orthogonal, and -1 means they point in opposite directions. Cosine distance, if needed, is <code>1 - similarity</code>.</p>
-<div id="c6d481ed" class="cell" data-execution_count="2">
+<div id="4a46c8e5" class="cell" data-execution_count="2">
 <div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>ZENODO_RECORD_ID <span class="op">=</span> <span class="st">"20496083"</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>CPG_BASE <span class="op">=</span> (</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"https://cellpainting-gallery.s3.amazonaws.com/"</span></span>
@@ -554,7 +572,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>Columns are JUMP IDs (<code>JCP2022_X</code>), and rows follow the same order. See the metadata tutorial for mapping these IDs to gene names. We select three perturbations, then collect only their columns and matching rows.</p>
-<div id="ec017f21" class="cell" data-execution_count="3">
+<div id="9744d187" class="cell" data-execution_count="3">
 <div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>seed(<span class="dv">42</span>)</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>cols <span class="op">=</span> similarities.collect_schema().names()</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>ncols <span class="op">=</span> <span class="bu">len</span>(cols)</span>
@@ -613,7 +631,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <p>Finally, we plot them in a heatmap for easier visualisation</p>
-<div id="978cb296" class="cell" data-execution_count="4">
+<div id="be377b9c" class="cell" data-execution_count="4">
 <div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>pandas_similarity <span class="op">=</span> sampled_similarities.to_pandas()</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>pandas_similarity.index <span class="op">=</span> pandas_similarity.columns</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>sns.heatmap(</span>

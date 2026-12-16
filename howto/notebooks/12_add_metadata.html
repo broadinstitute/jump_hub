@@ -283,7 +283,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../howto/notebooks/0_overview.html">How-To: Notebooks</a></li><li class="breadcrumb-item"><a href="../../howto/notebooks/12_add_metadata.html">Add metadata to profiles</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../howto/integrate_new_dataset.html">How-To: Notebooks</a></li><li class="breadcrumb-item"><a href="../../howto/notebooks/12_add_metadata.html">Add metadata to profiles</a></li></ol></nav>
         <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -400,6 +400,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../../howto/integrate_new_dataset.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Integrate a new dataset</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../../howto/notebooks/0_overview.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Overview of Notebooks</span></a>
   </div>
@@ -444,6 +450,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <div class="sidebar-item-container"> 
   <a href="../../howto/notebooks/17_mislocus_example.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Example: protein localization with MisLocus</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../howto/notebooks/18_process_new_data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Process new data with the JUMP pipeline</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../howto/notebooks/19_calibrate_with_kotva.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Calibrate your data to a JUMP reference</span></a>
   </div>
 </li>
       </ul>
@@ -512,7 +530,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <main class="content" id="quarto-document-content">
 
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../howto/notebooks/0_overview.html">How-To: Notebooks</a></li><li class="breadcrumb-item"><a href="../../howto/notebooks/12_add_metadata.html">Add metadata to profiles</a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../howto/integrate_new_dataset.html">How-To: Notebooks</a></li><li class="breadcrumb-item"><a href="../../howto/notebooks/12_add_metadata.html">Add metadata to profiles</a></li></ol></nav>
 <div class="quarto-title">
 <h1 class="title">Add metadata to profiles</h1>
 </div>
@@ -532,13 +550,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <p>A very common task when processing morphological profiles is knowing which ones are treatments and which ones are controls. Here we will explore how we can use broad-babel to accomplish this task.</p>
-<div id="f419a95f" class="cell" title="Imports" data-execution_count="1">
+<div id="4d933514" class="cell" title="Imports" data-execution_count="1">
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> polars <span class="im">as</span> pl</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> requests</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> broad_babel.query <span class="im">import</span> get_mapper</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>We will be using the CRISPR dataset specificed in our json index file.</p>
-<div id="461c5bd4" class="cell" title="Fetch the CRISPR dataset" data-execution_count="2">
+<div id="0da66261" class="cell" title="Fetch the CRISPR dataset" data-execution_count="2">
 <div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>INDEX_FILE <span class="op">=</span> <span class="st">"https://raw.githubusercontent.com/jump-cellpainting/datasets/v0.11.0/manifests/profile_index.json"</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>response <span class="op">=</span> requests.get(INDEX_FILE)</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>profile_index <span class="op">=</span> response.json()</span>
@@ -556,7 +574,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <p>For simplicity the contents of our processed profiles are minimal: “The profile origin” (source, plate and well) and the unique JUMP identifier for that perturbation. We will use broad-babel to further expand on this metadata, but for simplicity’s sake let us sample subset of data.</p>
-<div id="7dbac37b" class="cell" title="Subset data" data-execution_count="3">
+<div id="e4ed1876" class="cell" title="Subset data" data-execution_count="3">
 <div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>jcp_ids <span class="op">=</span> (</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    profiles.select(pl.col(<span class="st">"Metadata_JCP2022"</span>)).unique().collect().to_series().sort()</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>)</span>
@@ -579,28 +597,28 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <p>We will use these JUMP ids to obtain a mapper that indicates the perturbation type (trt, negcon or, rarely, poscon)</p>
-<div id="01f6d305" class="cell" title="Pull mapper" data-execution_count="4">
+<div id="95527142" class="cell" title="Pull mapper" data-execution_count="4">
 <div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>pert_mapper <span class="op">=</span> get_mapper(</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    subsample, input_column<span class="op">=</span><span class="st">"JCP2022"</span>, output_columns<span class="op">=</span><span class="st">"JCP2022,pert_type"</span></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>pert_mapper</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display" data-execution_count="4">
-<pre><code>{'JCP2022_806326': 'trt',
- 'JCP2022_801000': 'trt',
+<pre><code>{'JCP2022_804826': 'trt',
  'JCP2022_807446': 'trt',
- 'JCP2022_805589': 'trt',
- 'JCP2022_800002': 'negcon',
- 'JCP2022_802541': 'trt',
- 'JCP2022_807842': 'trt',
- 'JCP2022_804826': 'trt',
  'JCP2022_801657': 'trt',
+ 'JCP2022_804689': 'trt',
+ 'JCP2022_800002': 'negcon',
+ 'JCP2022_801000': 'trt',
+ 'JCP2022_806326': 'trt',
+ 'JCP2022_802541': 'trt',
+ 'JCP2022_805589': 'trt',
  'JCP2022_806489': 'trt',
- 'JCP2022_804689': 'trt'}</code></pre>
+ 'JCP2022_807842': 'trt'}</code></pre>
 </div>
 </div>
 <p>A couple of important notes about broad_babel’s get mapper and other functions: - these must be fed tuples, as these are cached and provide significant speed-ups for repeated calls - ‘get-mapper’ works for datasets for up to a few tens of thousands of samples. If you try to use it to get a mapper for the entirety of the ‘compounds’ dataset it is likely to fail. For these cases we suggest the more general function ‘run_query’. You can read more on this and other use-cases on Babel’s <a href="https://github.com/broadinstitute/monorepo/tree/main/libs/broad_babel">readme</a>.</p>
 <p>We will now repeat the process to get their ‘standard’ name</p>
-<div id="e5e8e3e9" class="cell" title="Fetch standard name" data-execution_count="5">
+<div id="7d6d1681" class="cell" title="Fetch standard name" data-execution_count="5">
 <div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>name_mapper <span class="op">=</span> get_mapper(</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    (<span class="op">*</span>subsample, <span class="st">"JCP2022_800002"</span>),</span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    input_column<span class="op">=</span><span class="st">"JCP2022"</span>,</span>
@@ -608,21 +626,21 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>name_mapper</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display" data-execution_count="5">
-<pre><code>{'JCP2022_804826': 'OTUD3',
- 'JCP2022_806326': 'SHOX2',
- 'JCP2022_800002': 'non-targeting',
- 'JCP2022_806489': 'SLC2A4',
- 'JCP2022_807446': 'UBE2B',
+<pre><code>{'JCP2022_807842': 'ZNF205',
  'JCP2022_802541': 'G6PC3',
- 'JCP2022_807842': 'ZNF205',
- 'JCP2022_801000': 'CACNB1',
+ 'JCP2022_804826': 'OTUD3',
  'JCP2022_801657': 'CYP4F8',
+ 'JCP2022_806489': 'SLC2A4',
+ 'JCP2022_805589': 'PRSS41',
+ 'JCP2022_807446': 'UBE2B',
  'JCP2022_804689': 'NR2F1',
- 'JCP2022_805589': 'PRSS41'}</code></pre>
+ 'JCP2022_801000': 'CACNB1',
+ 'JCP2022_800002': 'non-targeting',
+ 'JCP2022_806326': 'SHOX2'}</code></pre>
 </div>
 </div>
 <p>To wrap up, we will fetch all the available profiles for these perturbations and use the mappers to add the missing metadata. We also select a few features to showcase how how selection can be performed in polars.</p>
-<div id="cd8c384d" class="cell" title="Filter profiles and merge metadata" data-execution_count="6">
+<div id="050a2f72" class="cell" title="Filter profiles and merge metadata" data-execution_count="6">
 <div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>subsample_profiles <span class="op">=</span> profiles.<span class="bu">filter</span>(</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    pl.col(<span class="st">"Metadata_JCP2022"</span>).is_in(subsample)</span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>).collect()</span>

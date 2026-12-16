@@ -400,6 +400,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 ">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../howto/integrate_new_dataset.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Integrate a new dataset</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../howto/notebooks/0_overview.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Overview of Notebooks</span></a>
   </div>
@@ -444,6 +450,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <div class="sidebar-item-container"> 
   <a href="../howto/notebooks/17_mislocus_example.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Example: protein localization with MisLocus</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../howto/notebooks/18_process_new_data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Process new data with the JUMP pipeline</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../howto/notebooks/19_calibrate_with_kotva.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Calibrate your data to a JUMP reference</span></a>
   </div>
 </li>
       </ul>
@@ -538,7 +556,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li>Knock-out (CRISPR) datasets: CRISPR (from JUMP), A549 and Hela_X (from PERISCOPE).</li>
 <li>Overexpression (ORF) datasets: ORF (from JUMP), Lacoste.</li>
 </ul>
-<div id="fd161981" class="cell" data-execution_count="1">
+<div id="f872c90a" class="cell" data-execution_count="1">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> polars <span class="im">as</span> pl</span>
@@ -557,7 +575,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </details>
 <div class="cell-output cell-output-display">
 <!--| quarto-html-table-processing: none -->
-<table id="itables_df9b4ccc_fdde_4a08_8286_0f9d56374e30">
+<table id="itables_311e5a16_8b60_49ba_918c_f90dcb6f7ffe">
   <tbody>
     <tr>
       <td style="vertical-align:middle; text-align:left"><a href="https://mwouts.github.io/itables/"><svg class="main-svg" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" width="64" viewbox="0 0 500 400" style="font-family: 'Droid Sans', sans-serif;">
@@ -627,7 +645,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script type="module">
     import { ITable, jQuery as $ } from 'https://www.unpkg.com/dt_for_itables@2.5.1/dt_bundle.js';
 
-    document.querySelectorAll("#itables_df9b4ccc_fdde_4a08_8286_0f9d56374e30:not(.dataTable)").forEach(table => {
+    document.querySelectorAll("#itables_311e5a16_8b60_49ba_918c_f90dcb6f7ffe:not(.dataTable)").forEach(table => {
         if (!(table instanceof HTMLTableElement))
             return;
 

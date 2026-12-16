@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.7.31">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Process new data with the JUMP pipeline – JUMP documentation and examples</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js" integrity="sha512-bLT0Qm9VnAYZDflyKcBaQ2gg0hSYNQrJ8RilYldYQ1FxQYoCLtUjuuRuZo+fjqhx/qtq/1itJ0C2ejDxltZVFg==" crossorigin="anonymous"></script><script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-e1a5c8363afafaef2c763b6775fbf3ca.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-8ef56b68f8fa1e9d2ba328e99e439f80.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-e1a5c8363afafaef2c763b6775fbf3ca.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-a10df300b9b8a892a67c7dd513df9cb3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-29bc2c83d1494b636e111673cce93d9d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-a10df300b9b8a892a67c7dd513df9cb3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "Search",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" integrity="sha512-c3Nl8+7g4LMSTdrm621y7kf9v3SDPnhxLNhcjFJbKECVnmZHTdo+IRO05sNLTH/D3vA6u1X32ehoLC7WFVdheg==" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../howto/integrate_new_dataset.html">How-To: Notebooks</a></li><li class="breadcrumb-item"><a href="../../howto/notebooks/18_process_new_data.html">Process new data with the JUMP pipeline</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../../">JUMP documentation and examples</a> 
+        <div class="sidebar-tools-main tools-wide">
+    <a href="https://github.com/broadinstitute/jump_hub" title="" class="quarto-navigation-tool px-1" aria-label=""><i class="bi bi-github"></i></a>
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+  <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
+  <div class="quarto-reader-toggle-btn">
+  <i class="bi"></i>
+  </div>
+</a>
+    <div id="quarto-search" class="quarto-navigation-tool px-1" title="Search"></div>
+</div>
+    </div>
+      </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Home</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../announcements.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Announcements</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false">
+ <span class="menu-text">Explanations</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../explanations/data_description.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Dataset Overview</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../explanations/FAQ.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Frequently Asked Questions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../explanations/quirks_details.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Quirks and details</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false">
+ <span class="menu-text">Reference</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../reference/00_gene_index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Available genes in JUMP</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../reference/01_chemical_query.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Available chemicals in JUMP</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../reference/02_production_metadata.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">JUMP production metadata</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../reference/glossary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Glossary and Acronyms</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">How-To: Notebooks</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../howto/integrate_new_dataset.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Integrate a new dataset</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../howto/notebooks/0_overview.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Overview of Notebooks</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../howto/notebooks/11_retrieve_profiles.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Retrieve JUMP profiles</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../howto/notebooks/12_add_metadata.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Add metadata to profiles</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../howto/notebooks/13_calculate_activity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Calculate phenotypic activity</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../howto/notebooks/14_display_perturbation_images.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Display perturbation images</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../howto/notebooks/15_explore_distance_clusters.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Explore perturbation clusters</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../howto/notebooks/16_query_genes_externally.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Query genes for more info</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../howto/notebooks/17_mislocus_example.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Example: protein localization with MisLocus</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../howto/notebooks/18_process_new_data.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Process new data with the JUMP pipeline</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../howto/notebooks/19_calibrate_with_kotva.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Calibrate your data to a JUMP reference</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false">
+ <span class="menu-text">How-To: Interactive Tools</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../howto/interactive/0_overview.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Overview of Interactive tools</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../howto/interactive/1_jumprr_steps.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">JUMP_rr tutorial</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false">
+ <span class="menu-text">For maintainers</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../howto/maintenance/1_project_manifest.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Creating a Project Manifest</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../howto/maintenance/2_mirror_zenodo_to_cpg.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Mirroring Zenodo Datasets to Cell Painting Gallery</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../cite.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Cite</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#before-you-start" id="toc-before-you-start" class="nav-link active" data-scroll-target="#before-you-start">Before you start</a></li>
+  <li><a href="#which-steps-can-be-reused" id="toc-which-steps-can-be-reused" class="nav-link" data-scroll-target="#which-steps-can-be-reused">Which steps can be reused?</a></li>
+  <li><a href="#locate-jumps-published-files" id="toc-locate-jumps-published-files" class="nav-link" data-scroll-target="#locate-jumps-published-files">Locate JUMP’s published files</a></li>
+  <li><a href="#load-the-new-data" id="toc-load-the-new-data" class="nav-link" data-scroll-target="#load-the-new-data">Load the new data</a></li>
+  <li><a href="#check-the-input" id="toc-check-the-input" class="nav-link" data-scroll-target="#check-the-input">Check the input</a></li>
+  <li><a href="#var-and-mad-per-plate-normalization" id="toc-var-and-mad-per-plate-normalization" class="nav-link" data-scroll-target="#var-and-mad-per-plate-normalization"><code>var</code> and <code>mad</code>: per-plate normalization</a></li>
+  <li><a href="#int-rank-within-jumps-distribution" id="toc-int-rank-within-jumps-distribution" class="nav-link" data-scroll-target="#int-rank-within-jumps-distribution"><code>int</code>: rank within JUMP’s distribution</a></li>
+  <li><a href="#featselect" id="toc-featselect" class="nav-link" data-scroll-target="#featselect"><code>featselect</code></a></li>
+  <li><a href="#check-against-jump" id="toc-check-against-jump" class="nav-link" data-scroll-target="#check-against-jump">Check against JUMP</a></li>
+  <li><a href="#batch-correction-with-harmony" id="toc-batch-correction-with-harmony" class="nav-link" data-scroll-target="#batch-correction-with-harmony">Batch correction with Harmony</a></li>
+  <li><a href="#other-jump-datasets" id="toc-other-jump-datasets" class="nav-link" data-scroll-target="#other-jump-datasets">Other JUMP datasets</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/broadinstitute/jump_hub/edit/main/scripts/18_process_new_data.py" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/broadinstitute/jump_hub/blob/main/scripts/18_process_new_data.py" class="toc-action"><i class="bi empty"></i>View source</a></li><li><a href="https://github.com/broadinstitute/jump_hub/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div><div class="quarto-alternate-formats"><h2>Other Formats</h2><ul><li><a href="18_process_new_data.ipynb" download="18_process_new_data.ipynb"><i class="bi bi-journal-code"></i>Jupyter</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../howto/integrate_new_dataset.html">How-To: Notebooks</a></li><li class="breadcrumb-item"><a href="../../howto/notebooks/18_process_new_data.html">Process new data with the JUMP pipeline</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Process new data with the JUMP pipeline</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>If you profiled your own plates with Cell Painting, you may want to compare them with JUMP. Your profiles can only be compared with JUMP’s after they go through the same processing steps, <em>with the same parameters</em>. This notebook applies the JUMP compound pipeline to new well-level profiles. It then checks the result against the files JUMP published.</p>
+<section id="before-you-start" class="level2">
+<h2 class="anchored" data-anchor-id="before-you-start">Before you start</h2>
+<p>For the separate frozen-reference workflow (save transformations once, calibrate each new dataset, and apply the saved fits during processing), see <a href="https://broadinstitute.github.io/jump_hub/howto/notebooks/19_calibrate_with_kotva.html">Trommel + Kotva</a>. It is an experimental alternative, not an exact out-of-sample Harmony transform.</p>
+<p>JUMP profiles are produced by three consecutive pipelines (see the <a href="https://broadinstitute.github.io/jump_hub/explanations/FAQ.html#what-are-the-data-analysis-pipelines-that-convert-raw-profiles-into-well-level-profiles">FAQ</a>):</p>
+<ol type="1">
+<li><strong>CellProfiler</strong> (<a href="https://github.com/broadinstitute/imaging-platform-pipelines/tree/master/JUMP_production">JUMP production pipelines</a>): illumination correction, segmentation and single-cell feature extraction.</li>
+<li><strong>profiling-recipe</strong> (<a href="https://github.com/jump-cellpainting/profiling-recipe/tree/51a3a4b36814c0a721a2062928a703ea46c169c4">permalink</a>): aggregation of single cells into one profile per well.</li>
+<li><strong>jump-profiling-recipe</strong> (<a href="https://github.com/broadinstitute/jump-profiling-recipe">repository</a>): normalization, transformation, feature selection and batch correction of the well-level profiles.</li>
+</ol>
+<p>This notebook covers the third pipeline. It assumes your data already went through the first two, so you have:</p>
+<ul>
+<li>One row per well, with the <strong>same CellProfiler feature names</strong> as JUMP (for example <code>Cells_AreaShape_Area</code>).</li>
+<li><code>Metadata_Source</code>, <code>Metadata_Plate</code> and <code>Metadata_Well</code> columns.</li>
+<li>A perturbation identifier column (<code>Metadata_JCP2022</code> here). Every plate needs <strong>negative control wells</strong> (DMSO for compounds).</li>
+</ul>
+<p>Changing the cell line, microscope, staining protocol or CellProfiler pipeline creates differences that no amount of post-processing can fully undo. The steps below make the numbers comparable, but they cannot make the experiments identical.</p>
+</section>
+<section id="which-steps-can-be-reused" class="level2">
+<h2 class="anchored" data-anchor-id="which-steps-can-be-reused">Which steps can be reused?</h2>
+<p>The public <code>compound</code> profiles were produced by the pipeline <code>profiles_var_mad_int_featselect_harmony</code>. Each suffix is one step. Some steps use only the plate itself; others are fitted on the whole JUMP dataset:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 10%">
+<col style="width: 23%">
+<col style="width: 18%">
+<col style="width: 48%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Step</th>
+<th>What it does</th>
+<th>Fitted on</th>
+<th>How to apply it to new data</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>var</code></td>
+<td>Drop features with zero or near-constant variation in any plate</td>
+<td>All JUMP plates</td>
+<td>Keep JUMP’s feature list</td>
+</tr>
+<tr class="even">
+<td><code>mad</code></td>
+<td>Subtract each plate’s DMSO median and divide by its DMSO median absolute deviation</td>
+<td>Each plate</td>
+<td>Recompute on each of your plates</td>
+</tr>
+<tr class="odd">
+<td><code>int</code></td>
+<td>Rank-based inverse normal transformation of each feature</td>
+<td>All JUMP wells</td>
+<td>Rank your values within JUMP’s distribution</td>
+</tr>
+<tr class="even">
+<td><code>featselect</code></td>
+<td>Drop low-variance, highly correlated and blocklisted features</td>
+<td>All JUMP wells</td>
+<td>Keep JUMP’s feature list</td>
+</tr>
+<tr class="odd">
+<td><code>harmony</code></td>
+<td>Batch correction across sources</td>
+<td>All JUMP wells</td>
+<td>Rerun jointly with JUMP (see the end of this notebook)</td>
+</tr>
+</tbody>
+</table>
+<p>The first four steps can be reproduced (to float32 precision) by reusing what JUMP fitted, so we do them here. Harmony has no way to transform new samples without refitting, so the final section explains the options.</p>
+<div id="9844f12c" class="cell" title="Imports" data-execution_count="1">
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> polars <span class="im">as</span> pl</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> requests</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.stats <span class="im">import</span> median_abs_deviation, norm</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+<section id="locate-jumps-published-files" class="level2">
+<h2 class="anchored" data-anchor-id="locate-jumps-published-files">Locate JUMP’s published files</h2>
+<p>We take the compound profiles from the version-controlled manifest. The Cell Painting Gallery also publishes the output of every intermediate step next to the final file. We use them to read JUMP’s fitted feature lists and value distributions, and to check our results.</p>
+<div id="27936911" class="cell" title="Locate the JUMP compound pipeline outputs" data-execution_count="2">
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>INDEX_FILE <span class="op">=</span> <span class="st">"https://raw.githubusercontent.com/jump-cellpainting/datasets/v0.11.0/manifests/profile_index.json"</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>profile_index <span class="op">=</span> requests.get(INDEX_FILE).json()</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>compound <span class="op">=</span> <span class="bu">next</span>(entry <span class="cf">for</span> entry <span class="kw">in</span> profile_index <span class="cf">if</span> entry[<span class="st">"subset"</span>] <span class="op">==</span> <span class="st">"compound"</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># The Cell Painting Gallery moved these profiles from cpg0016-jump-assembled to cpg0016-jump.</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>compound_url <span class="op">=</span> compound[<span class="st">"url"</span>].replace(<span class="st">"/cpg0016-jump-assembled/"</span>, <span class="st">"/cpg0016-jump/"</span>)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>JUMP_DIR <span class="op">=</span> compound_url.rsplit(<span class="st">"/"</span>, <span class="dv">1</span>)[<span class="dv">0</span>]</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(compound_url)</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Recipe:"</span>, compound[<span class="st">"recipe_permalink"</span>])</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> step <span class="kw">in</span> [</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">"profiles"</span>,</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">"profiles_var"</span>,</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">"profiles_var_mad"</span>,</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    <span class="st">"profiles_var_mad_int"</span>,</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    <span class="st">"profiles_var_mad_int_featselect"</span>,</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>]:</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>JUMP_DIR<span class="sc">}</span><span class="ss">/</span><span class="sc">{</span>step<span class="sc">}</span><span class="ss">.parquet"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>https://cellpainting-gallery.s3.amazonaws.com/cpg0016-jump/source_all/workspace/profiles_assembled/COMPOUND/v1.0/profiles_var_mad_int_featselect_harmony.parquet
+Recipe: https://github.com/broadinstitute/jump-profiling-recipe/tree/a917fa79342ff92cf0ea05d6d9174d9028a90f8f
+https://cellpainting-gallery.s3.amazonaws.com/cpg0016-jump/source_all/workspace/profiles_assembled/COMPOUND/v1.0/profiles.parquet
+https://cellpainting-gallery.s3.amazonaws.com/cpg0016-jump/source_all/workspace/profiles_assembled/COMPOUND/v1.0/profiles_var.parquet
+https://cellpainting-gallery.s3.amazonaws.com/cpg0016-jump/source_all/workspace/profiles_assembled/COMPOUND/v1.0/profiles_var_mad.parquet
+https://cellpainting-gallery.s3.amazonaws.com/cpg0016-jump/source_all/workspace/profiles_assembled/COMPOUND/v1.0/profiles_var_mad_int.parquet
+https://cellpainting-gallery.s3.amazonaws.com/cpg0016-jump/source_all/workspace/profiles_assembled/COMPOUND/v1.0/profiles_var_mad_int_featselect.parquet</code></pre>
+</div>
+</div>
+<p>Reading a Parquet schema downloads only the column names, not the data. The columns of <code>profiles_var</code> are the features that survived the <code>var</code> step. The columns of <code>profiles_var_mad_int_featselect</code> are the features that survived <code>featselect</code>, in the order Harmony uses.</p>
+<div id="6793f36b" class="cell" title="Get JUMP's feature lists" data-execution_count="3">
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> feature_columns(url: <span class="bu">str</span>) <span class="op">-&gt;</span> <span class="bu">list</span>[<span class="bu">str</span>]:</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> [</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>        col <span class="cf">for</span> col <span class="kw">in</span> pl.read_parquet_schema(url) <span class="cf">if</span> <span class="kw">not</span> col.startswith(<span class="st">"Metadata"</span>)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    ]</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>var_features <span class="op">=</span> feature_columns(<span class="ss">f"</span><span class="sc">{</span>JUMP_DIR<span class="sc">}</span><span class="ss">/profiles_var.parquet"</span>)</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>featselect_features <span class="op">=</span> feature_columns(</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"</span><span class="sc">{</span>JUMP_DIR<span class="sc">}</span><span class="ss">/profiles_var_mad_int_featselect.parquet"</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"</span><span class="sc">{</span><span class="bu">len</span>(var_features)<span class="sc">}</span><span class="ss"> features after `var`, </span><span class="sc">{</span><span class="bu">len</span>(featselect_features)<span class="sc">}</span><span class="ss"> after `featselect`"</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>3180 features after `var`, 737 after `featselect`</code></pre>
+</div>
+</div>
+</section>
+<section id="load-the-new-data" class="level2">
+<h2 class="anchored" data-anchor-id="load-the-new-data">Load the new data</h2>
+<p>For this example we pretend that one JUMP plate is new data. That lets us check every step against JUMP’s published output. The well-level profiles of each plate are on the Cell Painting Gallery under <code>cpg0016-jump/&lt;source&gt;/workspace/profiles/&lt;batch&gt;/&lt;plate&gt;/&lt;plate&gt;.parquet</code>, and the perturbation in each well is in the <a href="https://github.com/jump-cellpainting/datasets/tree/v0.11.0/metadata">JUMP metadata</a>.</p>
+<p><strong>To use your own data</strong>, replace this cell with one that loads your well-level profiles into <code>new_profiles</code>, with the columns listed above. Set <code>NEGCON</code> to the identifier of your negative control wells.</p>
+<div id="3936ced5" class="cell" title="Load the example plate and its metadata" data-execution_count="4">
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>METADATA <span class="op">=</span> (</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"https://raw.githubusercontent.com/jump-cellpainting/datasets/v0.11.0/metadata"</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>NEGCON <span class="op">=</span> <span class="st">"JCP2022_033924"</span>  <span class="co"># DMSO</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>SOURCE, PLATE <span class="op">=</span> <span class="st">"source_2"</span>, <span class="st">"1053597806"</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>batch <span class="op">=</span> (</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    pl.read_csv(<span class="ss">f"</span><span class="sc">{</span>METADATA<span class="sc">}</span><span class="ss">/plate.csv.gz"</span>)</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    .<span class="bu">filter</span>(pl.col(<span class="st">"Metadata_Source"</span>) <span class="op">==</span> SOURCE, pl.col(<span class="st">"Metadata_Plate"</span>) <span class="op">==</span> PLATE)</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    .item(<span class="dv">0</span>, <span class="st">"Metadata_Batch"</span>)</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>wells <span class="op">=</span> pl.read_csv(<span class="ss">f"</span><span class="sc">{</span>METADATA<span class="sc">}</span><span class="ss">/well.csv.gz"</span>).<span class="bu">filter</span>(pl.col(<span class="st">"Metadata_Plate"</span>) <span class="op">==</span> PLATE)</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>raw <span class="op">=</span> pl.read_parquet(</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"https://cellpainting-gallery.s3.amazonaws.com/cpg0016-jump/</span><span class="sc">{</span>SOURCE<span class="sc">}</span><span class="ss">/workspace/profiles/</span><span class="sc">{</span>batch<span class="sc">}</span><span class="ss">/</span><span class="sc">{</span>PLATE<span class="sc">}</span><span class="ss">/</span><span class="sc">{</span>PLATE<span class="sc">}</span><span class="ss">.parquet"</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>new_profiles <span class="op">=</span> raw.join(</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>    wells, on<span class="op">=</span>[<span class="st">"Metadata_Source"</span>, <span class="st">"Metadata_Plate"</span>, <span class="st">"Metadata_Well"</span>], how<span class="op">=</span><span class="st">"left"</span></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(new_profiles.shape)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>(384, 4766)</code></pre>
+</div>
+</div>
+</section>
+<section id="check-the-input" class="level2">
+<h2 class="anchored" data-anchor-id="check-the-input">Check the input</h2>
+<p>Like the recipe, we drop wells without a usable perturbation identifier: missing, untreated, unknown or bad constructs (<a href="https://github.com/broadinstitute/jump-profiling-recipe/blob/v0.6.0/src/jump_profiling_recipe/preprocessing/metadata.py#L26-L28">source</a>). We also check that every feature JUMP uses exists and has no missing values, and that every plate has negative controls.</p>
+<div id="8137bf4f" class="cell" title="Validate the input" data-execution_count="5">
+<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>EXCLUDED <span class="op">=</span> [</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"JCP2022_999999"</span>,</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"JCP2022_UNKNOWN"</span>,</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"JCP2022_900001"</span>,</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>]  <span class="co"># untreated, unknown, bad construct</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>new_profiles <span class="op">=</span> new_profiles.<span class="bu">filter</span>(</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>    pl.col(<span class="st">"Metadata_JCP2022"</span>).is_not_null(),</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    <span class="op">~</span>pl.col(<span class="st">"Metadata_JCP2022"</span>).is_in(EXCLUDED),</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>missing <span class="op">=</span> <span class="bu">sorted</span>(<span class="bu">set</span>(var_features) <span class="op">-</span> <span class="bu">set</span>(new_profiles.columns))</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="kw">not</span> missing, <span class="ss">f"</span><span class="sc">{</span><span class="bu">len</span>(missing)<span class="sc">}</span><span class="ss"> JUMP features are missing, e.g. </span><span class="sc">{</span>missing[:<span class="dv">5</span>]<span class="sc">}</span><span class="ss">"</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>n_null <span class="op">=</span> (</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>    new_profiles.select(pl.col(var_features).is_null() <span class="op">|</span> pl.col(var_features).is_nan())</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>    .<span class="bu">sum</span>()</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>    .sum_horizontal()</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>    .item()</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> n_null <span class="op">==</span> <span class="dv">0</span>, <span class="ss">f"</span><span class="sc">{</span>n_null<span class="sc">}</span><span class="ss"> missing or NaN feature values"</span></span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>negcon_per_plate <span class="op">=</span> new_profiles.group_by(<span class="st">"Metadata_Plate"</span>).agg(</span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>    n_wells<span class="op">=</span>pl.<span class="bu">len</span>(), n_negcon<span class="op">=</span>(pl.col(<span class="st">"Metadata_JCP2022"</span>) <span class="op">==</span> NEGCON).<span class="bu">sum</span>()</span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> (negcon_per_plate[<span class="st">"n_negcon"</span>] <span class="op">&gt;</span> <span class="dv">0</span>).<span class="bu">all</span>(), <span class="st">"Some plates have no negative controls"</span></span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>negcon_per_plate</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="5">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (1, 3)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">Metadata_Plate</th>
+<th data-quarto-table-cell-role="th">n_wells</th>
+<th data-quarto-table-cell-role="th">n_negcon</th>
+</tr>
+<tr class="even">
+<th>str</th>
+<th>u32</th>
+<th>u32</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>"1053597806"</td>
+<td>382</td>
+<td>32</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+<section id="var-and-mad-per-plate-normalization" class="level2">
+<h2 class="anchored" data-anchor-id="var-and-mad-per-plate-normalization"><code>var</code> and <code>mad</code>: per-plate normalization</h2>
+<p>We keep JUMP’s variant features. Then, for each plate, we subtract the median of its negative control wells and divide by their median absolute deviation (MAD). The compound pipeline uses only negative controls for these statistics (<code>"use_mad_negcon": true</code> in the <a href="https://github.com/broadinstitute/jump-profiling-recipe/blob/v0.6.0/inputs/config/compound.json">configuration</a>), and the MAD is <em>not</em> rescaled by 1.4826 (<a href="https://github.com/broadinstitute/jump-profiling-recipe/blob/v0.6.0/src/jump_profiling_recipe/preprocessing/stats.py#L75-L78">source</a>).</p>
+<p>JUMP dropped any feature whose MAD was zero on <em>any</em> of its plates. If one of your plates has a zero MAD in a JUMP feature, the division gives infinity. That usually means the plate has too few control wells or a technical problem.</p>
+<div id="3ea4ece5" class="cell" title="MAD-normalize each plate against its negative controls" data-execution_count="6">
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> mad_normalize(</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    profiles: pl.DataFrame, features: <span class="bu">list</span>[<span class="bu">str</span>], negcon: <span class="bu">str</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>) <span class="op">-&gt;</span> pl.DataFrame:</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    plates <span class="op">=</span> []</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> (plate_id,), plate <span class="kw">in</span> profiles.group_by(</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>        [<span class="st">"Metadata_Plate"</span>], maintain_order<span class="op">=</span><span class="va">True</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    ):</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>        controls <span class="op">=</span> (</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>            plate.<span class="bu">filter</span>(pl.col(<span class="st">"Metadata_JCP2022"</span>) <span class="op">==</span> negcon)</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>            .select(features)</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>            .to_numpy()</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>        median <span class="op">=</span> np.median(controls, axis<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>        mad <span class="op">=</span> median_abs_deviation(controls, axis<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>        zero_mad <span class="op">=</span> [feat <span class="cf">for</span> feat, value <span class="kw">in</span> <span class="bu">zip</span>(features, mad) <span class="cf">if</span> value <span class="op">==</span> <span class="dv">0</span>]</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>        <span class="cf">assert</span> <span class="kw">not</span> zero_mad, <span class="ss">f"Plate </span><span class="sc">{</span>plate_id<span class="sc">}</span><span class="ss">: zero control MAD in </span><span class="sc">{</span>zero_mad[:<span class="dv">5</span>]<span class="sc">}</span><span class="ss">"</span></span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>        values <span class="op">=</span> (plate.select(features).to_numpy() <span class="op">-</span> median) <span class="op">/</span> mad</span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>        plates.append(</span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>            plate.select(pl.col(<span class="st">"^Metadata_.*$"</span>)).hstack(</span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>                pl.DataFrame(values.astype(np.float32), schema<span class="op">=</span>features)</span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>            )</span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> pl.concat(plates)</span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a>normalized <span class="op">=</span> mad_normalize(new_profiles, var_features, NEGCON)</span>
+<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a>normalized.select(pl.col(<span class="st">"^Metadata_.*$"</span>), <span class="op">*</span>var_features[:<span class="dv">3</span>]).head()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="6">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (5, 7)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">Metadata_Source</th>
+<th data-quarto-table-cell-role="th">Metadata_Plate</th>
+<th data-quarto-table-cell-role="th">Metadata_Well</th>
+<th data-quarto-table-cell-role="th">Metadata_JCP2022</th>
+<th data-quarto-table-cell-role="th">Cells_AreaShape_Area</th>
+<th data-quarto-table-cell-role="th">Cells_AreaShape_BoundingBoxArea</th>
+<th data-quarto-table-cell-role="th">Cells_AreaShape_BoundingBoxMaximum_X</th>
+</tr>
+<tr class="even">
+<th>str</th>
+<th>str</th>
+<th>str</th>
+<th>str</th>
+<th>f32</th>
+<th>f32</th>
+<th>f32</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>"source_2"</td>
+<td>"1053597806"</td>
+<td>"A01"</td>
+<td>"JCP2022_085227"</td>
+<td>-1.744111</td>
+<td>-1.512023</td>
+<td>0.123751</td>
+</tr>
+<tr class="even">
+<td>"source_2"</td>
+<td>"1053597806"</td>
+<td>"A02"</td>
+<td>"JCP2022_033924"</td>
+<td>0.246808</td>
+<td>-0.122571</td>
+<td>0.524368</td>
+</tr>
+<tr class="odd">
+<td>"source_2"</td>
+<td>"1053597806"</td>
+<td>"A03"</td>
+<td>"JCP2022_092523"</td>
+<td>1.470483</td>
+<td>0.925698</td>
+<td>-1.097345</td>
+</tr>
+<tr class="even">
+<td>"source_2"</td>
+<td>"1053597806"</td>
+<td>"A04"</td>
+<td>"JCP2022_047083"</td>
+<td>-0.758519</td>
+<td>-0.807469</td>
+<td>-0.445192</td>
+</tr>
+<tr class="odd">
+<td>"source_2"</td>
+<td>"1053597806"</td>
+<td>"A05"</td>
+<td>"JCP2022_021089"</td>
+<td>-2.954248</td>
+<td>-2.467439</td>
+<td>-0.486602</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+<section id="int-rank-within-jumps-distribution" class="level2">
+<h2 class="anchored" data-anchor-id="int-rank-within-jumps-distribution"><code>int</code>: rank within JUMP’s distribution</h2>
+<p>The recipe ranks every value of a feature among all of JUMP’s ~800,000 wells, then converts the rank to a normal quantile (<a href="https://github.com/broadinstitute/jump-profiling-recipe/blob/v0.6.0/src/jump_profiling_recipe/preprocessing/transform.py#L12-L55">source</a>):</p>
+<p><span class="math display">\[\mathrm{INT}(x) = \Phi^{-1}\left(\frac{\mathrm{rank}(x) - 3/8}{n + 1/4}\right)\]</span></p>
+<p>Running this on your data alone would rank your wells among themselves. Their values would then depend on what else is in your experiment. Instead we rank each value among JUMP’s MAD-normalized values (<code>profiles_var_mad</code>). That is what you would get by adding your wells to JUMP before the transformation, because a few extra wells barely change the ranks of 800,000.</p>
+<p>We need only the features that survive <code>featselect</code>. We stream JUMP’s columns in chunks to keep memory low (each feature is ~4 MB to download).</p>
+<div id="9637e9de" class="cell" title="Rank-based inverse normal transformation against the JUMP reference" data-execution_count="7">
+<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> jump_rank_int(values: np.ndarray, reference: np.ndarray) <span class="op">-&gt;</span> np.ndarray:</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    reference <span class="op">=</span> np.sort(reference)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Ties get the average rank (1-based); the recipe breaks them at random.</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    rank <span class="op">=</span> (</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>        np.searchsorted(reference, values, <span class="st">"left"</span>)</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>        <span class="op">+</span> np.searchsorted(reference, values, <span class="st">"right"</span>)</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>    ) <span class="op">/</span> <span class="dv">2</span> <span class="op">+</span> <span class="fl">0.5</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> norm.ppf((rank <span class="op">-</span> <span class="dv">3</span> <span class="op">/</span> <span class="dv">8</span>) <span class="op">/</span> (<span class="bu">len</span>(reference) <span class="op">+</span> <span class="dv">1</span> <span class="op">/</span> <span class="dv">4</span>))</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>CHUNK <span class="op">=</span> <span class="dv">100</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>new_int <span class="op">=</span> np.empty((<span class="bu">len</span>(normalized), <span class="bu">len</span>(featselect_features)), dtype<span class="op">=</span>np.float32)</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> start <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">0</span>, <span class="bu">len</span>(featselect_features), CHUNK):</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>    chunk <span class="op">=</span> featselect_features[start : start <span class="op">+</span> CHUNK]</span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>    reference <span class="op">=</span> pl.read_parquet(<span class="ss">f"</span><span class="sc">{</span>JUMP_DIR<span class="sc">}</span><span class="ss">/profiles_var_mad.parquet"</span>, columns<span class="op">=</span>chunk)</span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> offset, feature <span class="kw">in</span> <span class="bu">enumerate</span>(chunk):</span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>        new_int[:, start <span class="op">+</span> offset] <span class="op">=</span> jump_rank_int(</span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>            normalized[feature].to_numpy(), reference[feature].to_numpy()</span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>        )</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+<section id="featselect" class="level2">
+<h2 class="anchored" data-anchor-id="featselect"><code>featselect</code></h2>
+<p>We already transformed only JUMP’s selected features, so this step consists of keeping JUMP’s feature order.</p>
+<div id="15edf8f2" class="cell" title="Assemble the processed profiles" data-execution_count="8">
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>processed <span class="op">=</span> pl.concat(</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    [</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>        normalized.select(pl.col(<span class="st">"^Metadata_.*$"</span>)),</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>        pl.DataFrame(new_int, schema<span class="op">=</span>featselect_features),</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    ],</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    how<span class="op">=</span><span class="st">"horizontal"</span>,</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>processed.select(pl.col(<span class="st">"^Metadata_.*$"</span>), <span class="op">*</span>featselect_features[:<span class="dv">3</span>]).head()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="8">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (5, 7)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">Metadata_Source</th>
+<th data-quarto-table-cell-role="th">Metadata_Plate</th>
+<th data-quarto-table-cell-role="th">Metadata_Well</th>
+<th data-quarto-table-cell-role="th">Metadata_JCP2022</th>
+<th data-quarto-table-cell-role="th">Cells_AreaShape_Center_Y</th>
+<th data-quarto-table-cell-role="th">Cells_AreaShape_Compactness</th>
+<th data-quarto-table-cell-role="th">Cells_AreaShape_Extent</th>
+</tr>
+<tr class="even">
+<th>str</th>
+<th>str</th>
+<th>str</th>
+<th>str</th>
+<th>f32</th>
+<th>f32</th>
+<th>f32</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>"source_2"</td>
+<td>"1053597806"</td>
+<td>"A01"</td>
+<td>"JCP2022_085227"</td>
+<td>0.458858</td>
+<td>-0.386836</td>
+<td>-0.075903</td>
+</tr>
+<tr class="even">
+<td>"source_2"</td>
+<td>"1053597806"</td>
+<td>"A02"</td>
+<td>"JCP2022_033924"</td>
+<td>2.563854</td>
+<td>-0.723284</td>
+<td>0.285333</td>
+</tr>
+<tr class="odd">
+<td>"source_2"</td>
+<td>"1053597806"</td>
+<td>"A03"</td>
+<td>"JCP2022_092523"</td>
+<td>1.395997</td>
+<td>0.005045</td>
+<td>0.305463</td>
+</tr>
+<tr class="even">
+<td>"source_2"</td>
+<td>"1053597806"</td>
+<td>"A04"</td>
+<td>"JCP2022_047083"</td>
+<td>2.095153</td>
+<td>-1.065151</td>
+<td>0.355606</td>
+</tr>
+<tr class="odd">
+<td>"source_2"</td>
+<td>"1053597806"</td>
+<td>"A05"</td>
+<td>"JCP2022_021089"</td>
+<td>2.160056</td>
+<td>-1.056715</td>
+<td>0.371961</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+<section id="check-against-jump" class="level2">
+<h2 class="anchored" data-anchor-id="check-against-jump">Check against JUMP</h2>
+<p>Because our example plate is part of JUMP, its processed profiles should match the published <code>profiles_var_mad_int_featselect</code> file. The only expected differences are float32 rounding and the handling of ties.</p>
+<p>With your own data, skip this cell: no published values exist to compare against.</p>
+<div id="0fdcb888" class="cell" title="Compare with the published profiles" data-execution_count="9">
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>published <span class="op">=</span> pl.read_parquet(</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"</span><span class="sc">{</span>JUMP_DIR<span class="sc">}</span><span class="ss">/profiles_var_mad_int_featselect.parquet"</span>,</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    columns<span class="op">=</span>[<span class="st">"Metadata_Plate"</span>, <span class="st">"Metadata_Well"</span>, <span class="op">*</span>featselect_features],</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>).<span class="bu">filter</span>(pl.col(<span class="st">"Metadata_Plate"</span>) <span class="op">==</span> PLATE)</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>paired <span class="op">=</span> processed.join(</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    published, on<span class="op">=</span>[<span class="st">"Metadata_Plate"</span>, <span class="st">"Metadata_Well"</span>], suffix<span class="op">=</span><span class="st">"_jump"</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>ours <span class="op">=</span> paired.select(featselect_features).to_numpy()</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>theirs <span class="op">=</span> paired.select(</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>    [<span class="ss">f"</span><span class="sc">{</span>feature<span class="sc">}</span><span class="ss">_jump"</span> <span class="cf">for</span> feature <span class="kw">in</span> featselect_features]</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>).to_numpy()</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(</span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"</span><span class="sc">{</span><span class="bu">len</span>(paired)<span class="sc">}</span><span class="ss"> of </span><span class="sc">{</span><span class="bu">len</span>(processed)<span class="sc">}</span><span class="ss"> wells matched, maximum absolute difference: </span><span class="sc">{</span>np<span class="sc">.</span><span class="bu">abs</span>(ours <span class="op">-</span> theirs)<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:.2g}</span><span class="ss">"</span></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>382 of 382 wells matched, maximum absolute difference: 0.00012</code></pre>
+</div>
+</div>
+<div id="a542ffe9" class="cell" data-execution_count="10">
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>feature <span class="op">=</span> <span class="st">"Cells_Intensity_MeanIntensity_DNA"</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">9</span>, <span class="dv">4</span>))</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].scatter(normalized[feature], processed[feature], s<span class="op">=</span><span class="dv">8</span>)  <span class="co"># same row order</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].<span class="bu">set</span>(</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    xlabel<span class="op">=</span><span class="ss">f"</span><span class="sc">{</span>feature<span class="sc">}</span><span class="ss"> after `mad`"</span>, ylabel<span class="op">=</span><span class="st">"after `int`"</span>, title<span class="op">=</span><span class="st">"Rank transformation"</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].scatter(paired[<span class="ss">f"</span><span class="sc">{</span>feature<span class="sc">}</span><span class="ss">_jump"</span>], paired[feature], s<span class="op">=</span><span class="dv">8</span>)</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].axline((<span class="dv">0</span>, <span class="dv">0</span>), slope<span class="op">=</span><span class="dv">1</span>, color<span class="op">=</span><span class="st">"grey"</span>, linestyle<span class="op">=</span><span class="st">"--"</span>)</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"published by JUMP"</span>, ylabel<span class="op">=</span><span class="st">"this notebook"</span>, title<span class="op">=</span>feature)</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="18_process_new_data_files/figure-html/cell-11-output-1.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Your profiles are now in the same feature space and on the same scale as JUMP’s <code>profiles_var_mad_int_featselect</code>. You can concatenate them with that file and use the other tutorials, e.g. <a href="https://broadinstitute.github.io/jump_hub/howto/notebooks/13_calculate_activity.html">calculate phenotypic activity</a> on your plates, or compare your compounds to JUMP’s. Save them with <code>processed.write_parquet("my_profiles_var_mad_int_featselect.parquet")</code>.</p>
+</section>
+<section id="batch-correction-with-harmony" class="level2">
+<h2 class="anchored" data-anchor-id="batch-correction-with-harmony">Batch correction with Harmony</h2>
+<p>The public <code>compound</code> profiles have one more step, <a href="https://github.com/slowkow/harmonypy">Harmony</a>, which removes differences between sources. Harmony clusters all wells together and corrects each batch towards the clusters, so its output for a well depends on every other well. There is no fitted model to apply to new wells. You have two options:</p>
+<ol type="1">
+<li><p><strong>Compare before batch correction.</strong> Use the profiles from this notebook with JUMP’s <code>profiles_var_mad_int_featselect</code>. This is exact and cheap, but differences between your lab and JUMP’s sources remain. Check how your negative controls compare with JUMP’s before you draw conclusions.</p></li>
+<li><p><strong>Rerun the pipeline with your data added.</strong> The jump-profiling-recipe includes a <a href="https://github.com/broadinstitute/jump-profiling-recipe/blob/main/DOCUMENTATION.md#converting-non-jump-data">converter</a> that puts your profiles in the JUMP layout, so you can add them as one more source:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/broadinstitute/jump-profiling-recipe.git</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> jump-profiling-recipe</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> install</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="bu">source</span> download_data.sh compound  <span class="co"># JUMP's plates, into inputs/profiles/</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="co"># my_files.txt lists your plate files, stored as &lt;batch&gt;/&lt;plate&gt;/&lt;file&gt;</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run python <span class="at">-m</span> jump_profiling_recipe.cli.converter convert my_files.txt <span class="dt">\</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">--output-dir</span> inputs/profiles/MY_LAB/workspace <span class="dt">\</span></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">--source</span> MY_LAB <span class="dt">\</span></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">--default-plate-type</span> COMPOUND <span class="dt">\</span></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">--jcp2022-cols</span> Metadata_JCP2022 <span class="dt">\</span></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">--mandatory-feature-cols-file</span> inputs/metadata/cpg0016_mandatory_feature_columns_without_image_columns.txt</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Then copy <code>inputs/config/compound.json</code>, add <code>"MY_LAB"</code> to <code>sources</code> and set <code>"search_additional_metadata": true</code> (as in <a href="https://github.com/broadinstitute/jump-profiling-recipe/blob/main/inputs/config/jump_addons.json"><code>jump_addons.json</code></a>), and run <code>pixi run snakemake -c4 --configfile inputs/config/my_compound.json</code>.</p>
+<p>This refits every step on JUMP plus your data, so the JUMP profiles change too. Compare your wells with the JUMP wells <em>from the same run</em>, not with the published file. JUMP’s compound profiles alone are ~10 GB, so plan for a large machine. The recipe recognizes negative controls by their identifier, so label your DMSO wells <code>JCP2022_033924</code> like JUMP’s.</p></li>
+</ol>
+</section>
+<section id="other-jump-datasets" class="level2">
+<h2 class="anchored" data-anchor-id="other-jump-datasets">Other JUMP datasets</h2>
+<p>The ORF and CRISPR profiles use longer pipelines (<code>profiles_wellpos_cc_var_mad_outlier_featselect_sphering_harmony</code>, plus chromosome arm correction for CRISPR). They include well position correction, cell count regression, outlier removal and sphering, and their MAD statistics use all wells rather than controls. You can find the steps in the <code>config_permalink</code> of each <a href="https://broadinstitute.github.io/jump_hub/howto/notebooks/11_retrieve_profiles.html">manifest entry</a>. Apply the same reasoning: recompute per-plate steps on your plates, reuse JUMP’s feature lists, and refit dataset-wide transformations together with JUMP.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script>
+  // Prefill the footer "Report a problem" email with the page the reader was on.
+  (function () {
+    var link = document.getElementById("report-problem");
+    if (!link) return;
+    var body = "Page: " + window.location.href + "\n\nWhat went wrong:\n";
+    link.href += "&body=" + encodeURIComponent(body);
+  })();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+        const codeEl = trigger.previousElementSibling.cloneNode(true);
+        for (const childEl of codeEl.children) {
+          if (isCodeAnnotation(childEl)) {
+            childEl.remove();
+          }
+        }
+        return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/broadinstitute\.github\.io\/jump_hub\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p><a href="mailto:amunozgo@purdue.edu?subject=JUMP%20Hub%20website%20problem" id="report-problem">Report a problem with this website</a></p>
+<div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/broadinstitute/jump_hub/edit/main/scripts/18_process_new_data.py" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/broadinstitute/jump_hub/blob/main/scripts/18_process_new_data.py" class="toc-action"><i class="bi empty"></i>View source</a></li><li><a href="https://github.com/broadinstitute/jump_hub/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
