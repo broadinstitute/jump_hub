@@ -5,8 +5,14 @@ on:
     branches: [main]
     paths:
       - "scripts/**"
+      - "howto/notebooks/calibration_example.csv"
+      - "howto/notebooks/calibration_reference.csv"
+      - "howto/notebooks/calibration_anchors.json"
+      - "howto/notebooks/calibration_query.csv"
+      - "tools/prepare_calibration_example.py"
       - "tests/**"
       - "tools/prepare_notebook_data.py"
+      - "tools/integrate_dataset.py"
       - "pyproject.toml"
       - "uv.lock"
       - ".github/workflows/test_notebooks.yml"
@@ -14,8 +20,14 @@ on:
     branches: [main]
     paths:
       - "scripts/**"
+      - "howto/notebooks/calibration_example.csv"
+      - "howto/notebooks/calibration_reference.csv"
+      - "howto/notebooks/calibration_anchors.json"
+      - "howto/notebooks/calibration_query.csv"
+      - "tools/prepare_calibration_example.py"
       - "tests/**"
       - "tools/prepare_notebook_data.py"
+      - "tools/integrate_dataset.py"
       - "pyproject.toml"
       - "uv.lock"
       - ".github/workflows/test_notebooks.yml"
@@ -48,6 +60,9 @@ jobs:
 
       - name: Test download preparation
         run: uv run --locked pytest tests/test_notebook_data.py -v --junitxml=test-results/data-preparation.xml
+
+      - name: Test frozen-reference dataset integration
+        run: uv run --locked pytest tests/test_dataset_integration.py tests/test_calibration_example.py -v --junitxml=test-results/dataset-integration.xml
 
       - name: Cache checksum-verified notebook data
         uses: actions/cache@v5
