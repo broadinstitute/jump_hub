@@ -21,6 +21,11 @@
 #
 # ## Before you start
 #
+# For the separate frozen-reference workflow (save transformations once, calibrate
+# each new dataset, and apply the saved fits during processing), see
+# [Trommel + Kotva](https://broadinstitute.github.io/jump_hub/howto/notebooks/19_calibrate_with_kotva.html).
+# It is an experimental alternative, not an exact out-of-sample Harmony transform.
+#
 # JUMP profiles are produced by three consecutive pipelines (see the [FAQ](https://broadinstitute.github.io/jump_hub/explanations/FAQ.html#what-are-the-data-analysis-pipelines-that-convert-raw-profiles-into-well-level-profiles)):
 #
 # 1. **CellProfiler** ([JUMP production pipelines](https://github.com/broadinstitute/imaging-platform-pipelines/tree/master/JUMP_production)): illumination correction, segmentation and single-cell feature extraction.
@@ -76,7 +81,13 @@ JUMP_DIR = compound_url.rsplit("/", 1)[0]
 print(compound_url)
 print("Recipe:", compound["recipe_permalink"])
 
-for step in ["profiles", "profiles_var", "profiles_var_mad", "profiles_var_mad_int", "profiles_var_mad_int_featselect"]:
+for step in [
+    "profiles",
+    "profiles_var",
+    "profiles_var_mad",
+    "profiles_var_mad_int",
+    "profiles_var_mad_int_featselect",
+]:
     print(f"{JUMP_DIR}/{step}.parquet")
 
 # %% [markdown]
@@ -87,12 +98,18 @@ for step in ["profiles", "profiles_var", "profiles_var_mad", "profiles_var_mad_i
 
 # %% Get JUMP's feature lists
 def feature_columns(url: str) -> list[str]:
-    return [col for col in pl.read_parquet_schema(url) if not col.startswith("Metadata")]
+    return [
+        col for col in pl.read_parquet_schema(url) if not col.startswith("Metadata")
+    ]
 
 
 var_features = feature_columns(f"{JUMP_DIR}/profiles_var.parquet")
-featselect_features = feature_columns(f"{JUMP_DIR}/profiles_var_mad_int_featselect.parquet")
-print(f"{len(var_features)} features after `var`, {len(featselect_features)} after `featselect`")
+featselect_features = feature_columns(
+    f"{JUMP_DIR}/profiles_var_mad_int_featselect.parquet"
+)
+print(
+    f"{len(var_features)} features after `var`, {len(featselect_features)} after `featselect`"
+)
 
 # %% [markdown]
 # ## Load the new data
@@ -106,7 +123,9 @@ print(f"{len(var_features)} features after `var`, {len(featselect_features)} aft
 # with the columns listed above. Set `NEGCON` to the identifier of your negative control wells.
 
 # %% Load the example plate and its metadata
-METADATA = "https://raw.githubusercontent.com/jump-cellpainting/datasets/v0.11.0/metadata"
+METADATA = (
+    "https://raw.githubusercontent.com/jump-cellpainting/datasets/v0.11.0/metadata"
+)
 NEGCON = "JCP2022_033924"  # DMSO
 SOURCE, PLATE = "source_2", "1053597806"
 
@@ -119,7 +138,9 @@ wells = pl.read_csv(f"{METADATA}/well.csv.gz").filter(pl.col("Metadata_Plate") =
 raw = pl.read_parquet(
     f"https://cellpainting-gallery.s3.amazonaws.com/cpg0016-jump/{SOURCE}/workspace/profiles/{batch}/{PLATE}/{PLATE}.parquet"
 )
-new_profiles = raw.join(wells, on=["Metadata_Source", "Metadata_Plate", "Metadata_Well"], how="left")
+new_profiles = raw.join(
+    wells, on=["Metadata_Source", "Metadata_Plate", "Metadata_Well"], how="left"
+)
 print(new_profiles.shape)
 
 # %% [markdown]
@@ -130,15 +151,25 @@ print(new_profiles.shape)
 # and has no missing values, and that every plate has negative controls.
 
 # %% Validate the input
-EXCLUDED = ["JCP2022_999999", "JCP2022_UNKNOWN", "JCP2022_900001"]  # untreated, unknown, bad construct
+EXCLUDED = [
+    "JCP2022_999999",
+    "JCP2022_UNKNOWN",
+    "JCP2022_900001",
+]  # untreated, unknown, bad construct
 new_profiles = new_profiles.filter(
-    pl.col("Metadata_JCP2022").is_not_null(), ~pl.col("Metadata_JCP2022").is_in(EXCLUDED)
+    pl.col("Metadata_JCP2022").is_not_null(),
+    ~pl.col("Metadata_JCP2022").is_in(EXCLUDED),
 )
 
 missing = sorted(set(var_features) - set(new_profiles.columns))
 assert not missing, f"{len(missing)} JUMP features are missing, e.g. {missing[:5]}"
 
-n_null = new_profiles.select(pl.col(var_features).is_null() | pl.col(var_features).is_nan()).sum().sum_horizontal().item()
+n_null = (
+    new_profiles.select(pl.col(var_features).is_null() | pl.col(var_features).is_nan())
+    .sum()
+    .sum_horizontal()
+    .item()
+)
 assert n_null == 0, f"{n_null} missing or NaN feature values"
 
 negcon_per_plate = new_profiles.group_by("Metadata_Plate").agg(
@@ -162,16 +193,28 @@ negcon_per_plate
 
 
 # %% MAD-normalize each plate against its negative controls
-def mad_normalize(profiles: pl.DataFrame, features: list[str], negcon: str) -> pl.DataFrame:
+def mad_normalize(
+    profiles: pl.DataFrame, features: list[str], negcon: str
+) -> pl.DataFrame:
     plates = []
-    for (plate_id,), plate in profiles.group_by(["Metadata_Plate"], maintain_order=True):
-        controls = plate.filter(pl.col("Metadata_JCP2022") == negcon).select(features).to_numpy()
+    for (plate_id,), plate in profiles.group_by(
+        ["Metadata_Plate"], maintain_order=True
+    ):
+        controls = (
+            plate.filter(pl.col("Metadata_JCP2022") == negcon)
+            .select(features)
+            .to_numpy()
+        )
         median = np.median(controls, axis=0)
         mad = median_abs_deviation(controls, axis=0)
         zero_mad = [feat for feat, value in zip(features, mad) if value == 0]
         assert not zero_mad, f"Plate {plate_id}: zero control MAD in {zero_mad[:5]}"
         values = (plate.select(features).to_numpy() - median) / mad
-        plates.append(plate.select(pl.col("^Metadata_.*$")).hstack(pl.DataFrame(values.astype(np.float32), schema=features)))
+        plates.append(
+            plate.select(pl.col("^Metadata_.*$")).hstack(
+                pl.DataFrame(values.astype(np.float32), schema=features)
+            )
+        )
     return pl.concat(plates)
 
 
@@ -199,7 +242,10 @@ normalized.select(pl.col("^Metadata_.*$"), *var_features[:3]).head()
 def jump_rank_int(values: np.ndarray, reference: np.ndarray) -> np.ndarray:
     reference = np.sort(reference)
     # Ties get the average rank (1-based); the recipe breaks them at random.
-    rank = (np.searchsorted(reference, values, "left") + np.searchsorted(reference, values, "right")) / 2 + 0.5
+    rank = (
+        np.searchsorted(reference, values, "left")
+        + np.searchsorted(reference, values, "right")
+    ) / 2 + 0.5
     return norm.ppf((rank - 3 / 8) / (len(reference) + 1 / 4))
 
 
@@ -209,7 +255,9 @@ for start in range(0, len(featselect_features), CHUNK):
     chunk = featselect_features[start : start + CHUNK]
     reference = pl.read_parquet(f"{JUMP_DIR}/profiles_var_mad.parquet", columns=chunk)
     for offset, feature in enumerate(chunk):
-        new_int[:, start + offset] = jump_rank_int(normalized[feature].to_numpy(), reference[feature].to_numpy())
+        new_int[:, start + offset] = jump_rank_int(
+            normalized[feature].to_numpy(), reference[feature].to_numpy()
+        )
 
 # %% [markdown]
 # ## `featselect`
@@ -218,7 +266,10 @@ for start in range(0, len(featselect_features), CHUNK):
 
 # %% Assemble the processed profiles
 processed = pl.concat(
-    [normalized.select(pl.col("^Metadata_.*$")), pl.DataFrame(new_int, schema=featselect_features)],
+    [
+        normalized.select(pl.col("^Metadata_.*$")),
+        pl.DataFrame(new_int, schema=featselect_features),
+    ],
     how="horizontal",
 )
 processed.select(pl.col("^Metadata_.*$"), *featselect_features[:3]).head()
@@ -236,16 +287,24 @@ published = pl.read_parquet(
     f"{JUMP_DIR}/profiles_var_mad_int_featselect.parquet",
     columns=["Metadata_Plate", "Metadata_Well", *featselect_features],
 ).filter(pl.col("Metadata_Plate") == PLATE)
-paired = processed.join(published, on=["Metadata_Plate", "Metadata_Well"], suffix="_jump")
+paired = processed.join(
+    published, on=["Metadata_Plate", "Metadata_Well"], suffix="_jump"
+)
 ours = paired.select(featselect_features).to_numpy()
-theirs = paired.select([f"{feature}_jump" for feature in featselect_features]).to_numpy()
-print(f"{len(paired)} of {len(processed)} wells matched, maximum absolute difference: {np.abs(ours - theirs).max():.2g}")
+theirs = paired.select(
+    [f"{feature}_jump" for feature in featselect_features]
+).to_numpy()
+print(
+    f"{len(paired)} of {len(processed)} wells matched, maximum absolute difference: {np.abs(ours - theirs).max():.2g}"
+)
 
 # %%
 feature = "Cells_Intensity_MeanIntensity_DNA"
 fig, axes = plt.subplots(1, 2, figsize=(9, 4))
 axes[0].scatter(normalized[feature], processed[feature], s=8)  # same row order
-axes[0].set(xlabel=f"{feature} after `mad`", ylabel="after `int`", title="Rank transformation")
+axes[0].set(
+    xlabel=f"{feature} after `mad`", ylabel="after `int`", title="Rank transformation"
+)
 axes[1].scatter(paired[f"{feature}_jump"], paired[feature], s=8)
 axes[1].axline((0, 0), slope=1, color="grey", linestyle="--")
 axes[1].set(xlabel="published by JUMP", ylabel="this notebook", title=feature)
